@@ -28,7 +28,6 @@ from indic_text_normalization.hi.graph_utils import (
     NEMO_NON_BREAKING_SPACE,
     NEMO_SIGMA,
     NEMO_SPACE,
-    TO_LOWER,
     GraphFst,
     convert_space,
     delete_space,
@@ -115,12 +114,6 @@ class MeasureFst(GraphFst):
         unit_alternatives_path = get_abs_path("data/measure/unit_alternatives.tsv")
         if not deterministic and os.path.exists(unit_alternatives_path):
             unit_graph |= pynini.string_file(unit_alternatives_path)
-        
-        # Support lowercase unit names (like English)
-        unit_graph |= pynini.compose(
-            pynini.closure(TO_LOWER, 1) + (NEMO_ALPHA | TO_LOWER) + pynini.closure(NEMO_ALPHA | TO_LOWER),
-            unit_graph,
-        ).optimize()
         
         # Convert spaces to non-breaking spaces (like English)
         unit_graph = convert_space(unit_graph)

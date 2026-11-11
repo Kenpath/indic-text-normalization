@@ -70,11 +70,11 @@ class DateFst(GraphFst):
         # Year patterns: 4-digit years (e.g., 2024, २०२४)
         # Pattern for thousands: X0XX (e.g., 2024 -> 2०24)
         # Pattern for hundreds: X1-9XX (e.g., 1999 -> 1९99)
-        
+
         # Year pattern definitions
         year_pattern_thousands = (NEMO_HI_DIGIT + NEMO_HI_ZERO + NEMO_HI_DIGIT + NEMO_HI_DIGIT)
         year_pattern_hundreds = (NEMO_HI_DIGIT + NEMO_HI_NON_ZERO + NEMO_HI_DIGIT + NEMO_HI_DIGIT)
-        
+
         # Hindi digits for year patterns
         hindi_year_thousands = pynini.compose(
             year_pattern_thousands, cardinal.graph_thousands
@@ -82,13 +82,13 @@ class DateFst(GraphFst):
         hindi_year_hundreds_as_thousands = pynini.compose(
             year_pattern_hundreds, cardinal.graph_hundreds_as_thousand
         )
-        
+
         # Arabic digits for year patterns - convert to Hindi first
         # Convert 4-digit Arabic year (e.g., "2024") to Hindi ("२०२४"), then match patterns
         arabic_year_4digits = (NEMO_DIGIT + NEMO_DIGIT + NEMO_DIGIT + NEMO_DIGIT)
         # Convert Arabic to Hindi
         arabic_to_hindi_year = arabic_year_4digits @ arabic_to_hindi_number
-        
+
         # Match converted Hindi year against patterns and compose with cardinal
         arabic_year_thousands = pynini.compose(
             arabic_to_hindi_year,
@@ -98,7 +98,7 @@ class DateFst(GraphFst):
             arabic_to_hindi_year,
             pynini.compose(year_pattern_hundreds, cardinal.graph_hundreds_as_thousand)
         )
-        
+
         # Combined year graphs (supports both Hindi and Arabic digits)
         graph_year_thousands = hindi_year_thousands | arabic_year_thousands
         graph_year_hundreds_as_thousands = hindi_year_hundreds_as_thousands | arabic_year_hundreds_as_thousands
@@ -116,7 +116,7 @@ class DateFst(GraphFst):
         # Hindi digits path: Hindi digits -> days/months mapping
         hindi_days_graph = pynutil.insert("day: \"") + days + pynutil.insert("\"") + insert_space
         hindi_months_graph = pynutil.insert("month: \"") + months + pynutil.insert("\"") + insert_space
-        
+
         # Arabic digits path: Arabic digits -> convert to Hindi -> days/months mapping
         # Day pattern: 1-31 (can have leading zero: 01-09, or no leading zero: 1-31)
         # Match 1-2 digit Arabic numbers
@@ -125,7 +125,7 @@ class DateFst(GraphFst):
             arabic_day_input,
             arabic_to_hindi_number @ days
         ) + pynutil.insert("\"") + insert_space
-        
+
         # Month pattern: 1-12 (can have leading zero: 01-09, or no leading zero: 1-12)
         # Match 1-2 digit Arabic numbers
         arabic_month_input = pynini.closure(NEMO_DIGIT, 1, 2)
@@ -133,7 +133,7 @@ class DateFst(GraphFst):
             arabic_month_input,
             arabic_to_hindi_number @ months
         ) + pynutil.insert("\"") + insert_space
-        
+
         # Combined graphs (supports both Hindi and Arabic digits)
         days_graph = hindi_days_graph | arabic_days_graph
         months_graph = hindi_months_graph | arabic_months_graph
@@ -155,14 +155,14 @@ class DateFst(GraphFst):
         # Hindi digits path
         hindi_century_input = pynini.closure(NEMO_HI_DIGIT, 1)
         hindi_century_number = pynini.compose(hindi_century_input, cardinal_graph) + pynini.accep("वीं")
-        
+
         # Arabic digits path
         arabic_century_input = pynini.closure(NEMO_DIGIT, 1)
         arabic_century_number = pynini.compose(
             arabic_century_input,
             arabic_to_hindi_number @ cardinal_graph
         ) + pynini.accep("वीं")
-        
+
         century_number = hindi_century_number | arabic_century_number
         century_text = pynutil.insert("era: \"") + century_number + pynutil.insert("\"") + insert_space
 
@@ -175,6 +175,8 @@ class DateFst(GraphFst):
 
         delete_separator = pynini.union(delete_dash, delete_slash)
         graph_dd_mm_yyyy = days_graph + delete_separator + months_graph + delete_separator + years_graph
+
+        graph_yyyy_mm_dd = years_graph + delete_dash + months_graph + delete_dash + days_graph
 
         graph_mm_dd_yyyy = months_graph + delete_separator + days_graph + delete_separator + years_graph
 
@@ -201,6 +203,7 @@ class DateFst(GraphFst):
             pynutil.add_weight(graph_dd_mm, -0.001)
             | graph_mm_dd
             | pynutil.add_weight(graph_dd_mm_yyyy, -0.001)
+            | graph_yyyy_mm_dd
             | graph_mm_dd_yyyy
             | pynutil.add_weight(graph_mm_yyyy, -0.2)
             | pynutil.add_weight(graph_year_suffix, -0.001)

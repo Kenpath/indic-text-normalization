@@ -13,15 +13,16 @@
 # limitations under the License.
 
 import pynini
+from indic_text_normalization.grammar_utils import minor_amount, precise_money
 from pynini.lib import pynutil
 
-from indic_text_normalization.hi.graph_utils import (
+from ..graph_utils import (
     GraphFst,
     NEMO_DIGIT,
     NEMO_HI_DIGIT,
     insert_space,
 )
-from indic_text_normalization.hi.utils import get_abs_path
+from ..utils import get_abs_path
 
 currency_graph = pynini.string_file(get_abs_path("data/money/currency.tsv"))
 
@@ -67,7 +68,11 @@ class MoneyFst(GraphFst):
         currency_major = pynutil.insert('currency_maj: "') + currency_graph + pynutil.insert('"')
         # Use cardinal_with_commas (higher priority) to handle numbers with commas, fallback to regular cardinal_graph
         integer = pynutil.insert('integer_part: "') + (pynutil.add_weight(cardinal_with_commas, -0.1) | cardinal_graph) + pynutil.insert('"')
-        fraction = pynutil.insert('fractional_part: "') + (pynutil.add_weight(cardinal_with_commas, -0.1) | cardinal_graph) + pynutil.insert('"')
+        fraction = (
+            pynutil.insert('fractional_part: "')
+            + minor_amount(cardinal_graph, "as")
+            + pynutil.insert('"')
+        )
         currency_minor = pynutil.insert('currency_min: "') + pynutil.insert("centiles") + pynutil.insert('"')
 
         graph_major_only = optional_graph_negative + currency_major + insert_space + integer
@@ -84,6 +89,6 @@ class MoneyFst(GraphFst):
 
         graph_currencies = graph_major_only | graph_major_and_minor
 
-        graph = graph_currencies.optimize()
+        graph = (graph_currencies | precise_money(cardinal_graph, "as")).optimize()
         final_graph = self.add_tokens(graph)
         self.fst = final_graph

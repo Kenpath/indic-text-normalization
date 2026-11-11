@@ -151,3 +151,14 @@
 श्री|||whitelist
 कि.मी.|||whitelist
 मी.|||whitelist
+
+# OUTPUT REGRESSIONS (input|||category|||expected spoken text)
+₹0.05|||money|||बा पैसा
+
+# Measurements: unit spelling, prefix case, and attached quantities
+12kg|||measure|||स्सेनै किलोग्राम
+5 mL|||measure|||बा मिलीलीटर
+5 mA|||measure|||बा मिलीऐंपीयर
+5 MW|||measure|||बा मेगावाट
+5 mW|||measure|||बा मिलीवाट
+5 kWh|||measure|||बा किलोवाट घंटा

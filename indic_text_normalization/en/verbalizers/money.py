@@ -80,6 +80,7 @@ class MoneyFst(GraphFst):
             + pynutil.delete('" ')
         )
         graph += remove_per_units_normalized.ques
+        graph = pynini.closure(pynini.cross('negative: "true" ', "minus "), 0, 1) + graph
 
         delete_tokens = self.delete_tokens(graph)
         self.fst = delete_tokens.optimize()

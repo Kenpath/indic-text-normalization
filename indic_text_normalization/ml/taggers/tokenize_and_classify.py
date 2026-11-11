@@ -17,6 +17,7 @@ import os
 import time
 
 import pynini
+from indic_text_normalization.grammar_utils import exclude
 from pynini.lib import pynutil
 
 from indic_text_normalization.ml.graph_utils import (
@@ -160,7 +161,7 @@ class ClassifyFst(GraphFst):
 
             start_time = time.time()
             telephone = TelephoneFst()
-            telephone_graph = telephone.fst
+            telephone_graph = exclude(telephone.fst, decimal_graph, date_graph)
             logging.debug(f"telephone: {time.time() - start_time:.2f}s -- {telephone_graph.num_states()} nodes")
 
             start_time = time.time()

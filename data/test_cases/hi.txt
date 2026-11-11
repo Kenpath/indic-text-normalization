@@ -148,3 +148,16 @@
 श्री|||whitelist
 कि.मी.|||whitelist
 मी.|||whitelist
+
+# OUTPUT REGRESSIONS (input|||category|||expected spoken text)
+₹0.05|||money|||पाँच पैसे
+2024-01-15|||date|||जनवरी पंद्रह दो हज़ार चौबीस
+1e-9|||scientific|||एक गुणा दस पावर माइनस नौ
+
+# Measurements: unit spelling, prefix case, and attached quantities
+12kg|||measure|||बारह किलोग्राम
+5 mL|||measure|||पाँच मिलीलीटर
+5 mA|||measure|||पाँच मिलीऐंपीयर
+5 MW|||measure|||पाँच मेगावाट
+5 mW|||measure|||पाँच मिलीवाट
+5 kWh|||measure|||पाँच किलोवाट घंटा

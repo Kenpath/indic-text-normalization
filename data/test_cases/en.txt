@@ -120,3 +120,21 @@ km|||whitelist
 m|||whitelist
 kg|||whitelist
 etc.|||whitelist
+
+# OUTPUT REGRESSIONS (input|||category|||expected spoken text)
+₹0.05|||money|||five paise
+₹0.5|||money|||fifty paise
+₹1.234|||money|||one point two three four rupees
+-₹1.05|||money|||minus one rupee five paise
+9.81 m/s²|||scientific|||nine point eight one meters per second to the power of two
+1e-9|||scientific|||one times ten to the power of minus nine
+x₁|||math|||x subscript one
+\frac{x+1}{2}|||math|||open parenthesis x plus one close parenthesis divided by two
+
+# Measurements: unit spelling, prefix case, and attached quantities
+12kg|||measure|||twelve kilograms
+5 mL|||measure|||five milliliters
+5 mA|||measure|||five milliamperes
+5 MW|||measure|||five megawatts
+5 mW|||measure|||five milliwatts
+5 kWh|||measure|||five kilowatt hours

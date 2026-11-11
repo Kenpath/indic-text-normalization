@@ -45,7 +45,7 @@ class MathFst(GraphFst):
     Finite state transducer for classifying math expressions, e.g.
         "1=2" -> math { left: "एक" operator: "बराबर" right: "दो" }
         "1+2" -> math { left: "एक" operator: "प्लस" right: "दो" }
-        "१२=३४" -> math { left: "बारह" operator: "बराबर" right: "चौंतीस" }
+        "১২=৩৪" -> math { left: "बारह" operator: "बराबर" right: "चौंतीस" }
 
     Args:
         cardinal: cardinal GraphFst

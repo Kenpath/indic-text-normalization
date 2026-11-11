@@ -17,7 +17,7 @@ import pynini
 from pynini.examples import plurals
 from pynini.lib import pynutil
 
-from indic_text_normalization.hi.graph_utils import (
+from ..graph_utils import (
     NEMO_ALPHA,
     NEMO_DIGIT,
     NEMO_NOT_SPACE,
@@ -25,7 +25,7 @@ from indic_text_normalization.hi.graph_utils import (
     GraphFst,
     convert_space,
 )
-from indic_text_normalization.hi.utils import get_abs_path, load_labels
+from ..utils import get_abs_path, load_labels
 
 
 class SerialFst(GraphFst):
@@ -109,7 +109,7 @@ class SerialFst(GraphFst):
         serial_graph |= pynini.compose(NEMO_SIGMA + symbols + NEMO_SIGMA, num_graph + delimiter + num_graph)
 
         # exclude ordinal numbers from serial options
-        # Note: In Hindi, ordinals use Hindi digits (०-९) while serials use ASCII digits (0-9)
+        # Note: In Hindi, ordinals use Hindi digits (০-৯) while serials use ASCII digits (0-9)
         # So there's minimal overlap. The exclusion is attempted but skipped if it fails.
         try:
             ordinal_input = ordinal_input.rmepsilon()

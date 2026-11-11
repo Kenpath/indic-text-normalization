@@ -16,6 +16,7 @@ import logging
 import os
 
 import pynini
+from indic_text_normalization.grammar_utils import exclude
 from pynini.lib import pynutil
 
 from indic_text_normalization.kn.graph_utils import (
@@ -129,7 +130,7 @@ class ClassifyFst(GraphFst):
             punct_graph = punctuation.fst
 
             telephone = TelephoneFst()
-            telephone_graph = telephone.fst
+            telephone_graph = exclude(telephone.fst, decimal_graph, date_graph)
 
             serial = SerialFst(cardinal=cardinal, ordinal=ordinal, deterministic=deterministic)
             serial_graph = serial.fst
@@ -184,12 +185,16 @@ class ClassifyFst(GraphFst):
             graph = delete_space + graph + delete_space
             graph = pynini.union(graph, punct)
 
-            # Replace hyphen used as a joiner between digits and Kannada letters with a SPACE, e.g.
-            #   "3.14-ಅಲ್ಲಿ" -> "3.14 ಅಲ್ಲಿ"
-            # This prevents "π = 3.1415...-ಅಲ್ಲಿ" from being glued into one token.
+            # A decimal/suffix join needs a pause cue for TTS: "3.14-ಅಲ್ಲಿ" -> "3.14, ಅಲ್ಲಿ".
             kn_block = pynini.union(*[chr(i) for i in range(0x0C80, 0x0D00)]).optimize()
             left_ctx = pynini.union(NEMO_DIGIT, NEMO_KN_DIGIT).optimize()
             right_ctx = kn_block
+            decimal_ctx = pynini.closure(left_ctx, 1) + "." + pynini.closure(left_ctx, 1)
+            decimal_pause = pynini.cdrewrite(
+                pynini.cross(pynini.union("-", "—"), ", "),
+                decimal_ctx + pynini.closure(NEMO_SPACE),
+                pynini.closure(NEMO_SPACE) + kn_block, NEMO_SIGMA,
+            )
             joiner_hyphen_to_space = pynini.cdrewrite(pynini.cross("-", " "), left_ctx, right_ctx, NEMO_SIGMA)
 
             # Also ensure glued equals patterns like "π=3.1415" tokenize cleanly without enumerating symbols.
@@ -213,9 +218,8 @@ class ClassifyFst(GraphFst):
             following_char = pynini.union(NEMO_DIGIT, NEMO_KN_DIGIT, NEMO_ALPHA).optimize()
             math_symbol_to_spaced = pynini.cdrewrite(pynutil.insert(" "), math_symbols, following_char, NEMO_SIGMA)
 
-            self.fst = (math_symbol_to_spaced @ emdash_joiner_to_space @ emdash_to_spaced @ equals_to_spaced @ joiner_hyphen_to_space @ graph).optimize()
+            self.fst = (decimal_pause @ math_symbol_to_spaced @ emdash_joiner_to_space @ emdash_to_spaced @ equals_to_spaced @ joiner_hyphen_to_space @ graph).optimize()
 
             if far_file:
                 generator_main(far_file, {"tokenize_and_classify": self.fst})
                 logging.info(f"ClassifyFst grammars are saved to {far_file}.")
-

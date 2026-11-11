@@ -1,45 +1,27 @@
-# Text Normalization Tests
+# Text normalization tests
 
-This directory contains a unified testing framework for text normalization across all supported languages.
+Run the focused output/API suite with Python's standard library:
 
-## Structure
-
-- **Test Data**: Stored in `data/test_cases/<lang>.txt` (in project root)
-- **Test Script**: Single unified script `tests/run_tests.py`
-
-## Usage
-
-### Basic Usage
-Run all tests for a specific language:
 ```bash
-python tests/run_tests.py --lang hi
+python -m unittest discover -s tests -p test_regressions.py -v
 ```
 
-### Filter by Category
-Run tests for a specific category only:
+It checks mathematical grouping and precision, LaTeX/MathML, units, Kannada entities, rupee hundredths, explicit errors, Unicode digits, concurrent reuse, cache reuse/invalidation, list ordering, and atomic JSONL output. It also verifies that the corpus runner rejects a wrong expected output or missing fixtures.
+
+Run the language corpus separately:
+
 ```bash
-python tests/run_tests.py --lang ta --category cardinal
+python tests/run_tests.py --lang all --cache-dir .cache/indic_tn
+python tests/run_tests.py --lang kn --category money --verbose
 ```
 
-### Verbose Output
-Show detailed output for each test:
-```bash
-python tests/run_tests.py --lang en --verbose
-```
+Fixtures are under `data/test_cases/<lang>.txt`. Blank lines and comments starting with `#` are ignored.
 
-## Test Data Format
-Test cases are stored in plain text files: `data/test_cases/<lang>.txt`
+- `input|||category` is a legacy smoke case: it must complete and return nonempty output.
+- `input|||category|||expected` compares the exact spoken output.
 
-Format: `input|||category`
+The runner reports smoke and asserted cases separately. Exceptions, output mismatches, missing fixtures, malformed rows, and empty selections produce exit status 1. A smoke case completing successfully does not prove its pronunciation is correct.
 
-Example (`hi.txt`):
-```text
-123|||cardinal
-12:30|||time
-₹100|||money
-```
+The Sanskrit ordinal fixtures use Sanskrit suffixes from that locale's grammar. The original fixtures used Hindi `वां`, which was not a supported Sanskrit ordinal. New output assertions cover the grammar's first and second ordinals explicitly.
 
-## Adding New Tests
-1. Open or create `data/test_cases/<lang>.txt`.
-2. Add new lines in the format `input|||category`.
-3. Run the validaton command.
+The ignored `test_kn.py` and other local exploratory scripts can still be run manually. They are print-based probes with stale comments, and are not the automated correctness suite. Only `test_regressions.py` is selected by the unittest command above.

@@ -24,7 +24,6 @@ from indic_text_normalization.en.graph_utils import (
     NEMO_SPACE,
     NEMO_UPPER,
     SINGULAR_TO_PLURAL,
-    TO_LOWER,
     GraphFst,
     convert_space,
     delete_space,
@@ -65,11 +64,6 @@ class MeasureFst(GraphFst):
         graph_unit = pynini.string_file(get_abs_path("data/measure/unit.tsv"))
         if not deterministic:
             graph_unit |= pynini.string_file(get_abs_path("data/measure/unit_alternatives.tsv"))
-
-        graph_unit |= pynini.compose(
-            pynini.closure(TO_LOWER, 1) + (NEMO_ALPHA | TO_LOWER) + pynini.closure(NEMO_ALPHA | TO_LOWER),
-            graph_unit,
-        ).optimize()
 
         graph_unit_plural = convert_space(graph_unit @ SINGULAR_TO_PLURAL)
         graph_unit = convert_space(graph_unit)

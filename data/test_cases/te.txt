@@ -142,3 +142,14 @@
 మిస్టర్|||whitelist
 మిసెస్|||whitelist
 మిస్|||whitelist
+
+# OUTPUT REGRESSIONS (input|||category|||expected spoken text)
+₹0.05|||money|||ఐదు పైస
+
+# Measurements: unit spelling, prefix case, and attached quantities
+12kg|||measure|||పన్నెండు కిలోగ్రామ్
+5 mL|||measure|||ఐదు మిల్లీలీటర్
+5 mA|||measure|||ఐదు మిల్లీఆంపియర్
+5 MW|||measure|||ఐదు మెగావాట్
+5 mW|||measure|||ఐదు మిల్లీవాట్
+5 kWh|||measure|||ఐదు కిలోవాట్ గంట

@@ -144,3 +144,18 @@
 শ্ৰী|||whitelist
 কি.মি.|||whitelist
 মি.|||whitelist
+
+# OUTPUT REGRESSIONS (input|||category|||expected spoken text)
+₹0.05|||money|||পাঁচ পইচা
+1/2|||fraction|||আধা
+3/4|||fraction|||তিন চতুৰ্থাংশ
+12:30:45|||time|||বাৰ বাজি ত্ৰিশ মিনিট পঁয়তাল্লিশ ছেকেণ্ড
+2024-01-15|||date|||জানুৱাৰী পোন্ধৰ দুই হাজাৰ চৌবিশ
+
+# Measurements: unit spelling, prefix case, and attached quantities
+12kg|||measure|||বাৰ কিলোগ্ৰাম
+5 mL|||measure|||পাঁচ মিলিলিটাৰ
+5 mA|||measure|||পাঁচ মিলিএম্পিয়াৰ
+5 MW|||measure|||পাঁচ মেগাৱাট
+5 mW|||measure|||পাঁচ মিলিৱাট
+5 kWh|||measure|||পাঁচ কিলোৱাট ঘণ্টা

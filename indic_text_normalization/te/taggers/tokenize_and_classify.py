@@ -16,6 +16,7 @@ import logging
 import os
 
 import pynini
+from indic_text_normalization.grammar_utils import exclude
 from pynini.lib import pynutil
 
 from indic_text_normalization.te.graph_utils import (
@@ -118,7 +119,7 @@ class ClassifyFst(GraphFst):
             punct_graph = punctuation.fst
 
             telephone = TelephoneFst()
-            telephone_graph = telephone.fst
+            telephone_graph = exclude(telephone.fst, decimal_graph, date_graph)
 
             # Prioritize telephone numbers and specific patterns over cardinals
             # to avoid incorrect matching (e.g., telephone numbers as cardinals)

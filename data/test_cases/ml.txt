@@ -155,3 +155,15 @@ XCIV|||cardinal
 ஸ்ரீ|||whitelist
 கி.மீ.|||whitelist
 மீ.|||whitelist
+
+# OUTPUT REGRESSIONS (input|||category|||expected spoken text)
+₹0.05|||money|||അഞ്ച് പൈസ
+2024-01-15|||date|||ജനുവരി പതിനഞ്ച് രണ്ട് ആയിരം ഇരുപത്തിനാല്
+
+# Measurements: unit spelling, prefix case, and attached quantities
+12kg|||measure|||പന്ത്രണ്ട് കിലോഗ്രാം
+5 mL|||measure|||അഞ്ച് മില്ലിലിറ്റർ
+5 mA|||measure|||അഞ്ച് മില്ലിആമ്പിയർ
+5 MW|||measure|||അഞ്ച് മെഗാവാട്ട്
+5 mW|||measure|||അഞ്ച് മില്ലിവാട്ട്
+5 kWh|||measure|||അഞ്ച് കിലോവാട്ട് മണിക്കൂർ

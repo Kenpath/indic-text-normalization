@@ -43,10 +43,10 @@ class TimeFst(GraphFst):
             pynutil.delete("seconds: \"") + pynini.closure(NEMO_NOT_QUOTE, 1) + pynutil.delete("\"") + insert_space
         )
 
-        insert_minute = pynutil.insert("मिनट")
-        insert_second = pynutil.insert("सेकंड")
-        insert_bajkar = pynutil.insert("बजकर")
-        insert_baje = pynutil.insert("बजे")
+        insert_minute = pynutil.insert("মিনিট")
+        insert_second = pynutil.insert("ছেকেণ্ড")
+        insert_bajkar = pynutil.insert("বাজি")
+        insert_baje = pynutil.insert("বজা")
 
         # hour minute second
         graph_hms = (

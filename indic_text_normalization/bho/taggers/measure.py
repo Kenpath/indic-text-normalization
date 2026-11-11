@@ -21,7 +21,6 @@ from indic_text_normalization.bho.graph_utils import (
     NEMO_BHO_DIGIT,
     NEMO_NON_BREAKING_SPACE,
     NEMO_SPACE,
-    TO_LOWER,
     GraphFst,
     convert_space,
     delete_space,
@@ -75,12 +74,6 @@ class MeasureFst(GraphFst):
 
         # Load unit graph
         unit_graph = pynini.string_file(get_abs_path("data/measure/unit.tsv"))
-
-        # Support lowercase unit names
-        unit_graph |= pynini.compose(
-            pynini.closure(TO_LOWER, 1) + (NEMO_ALPHA | TO_LOWER) + pynini.closure(NEMO_ALPHA | TO_LOWER),
-            unit_graph,
-        ).optimize()
 
         # Convert spaces to non-breaking spaces
         unit_graph = convert_space(unit_graph)

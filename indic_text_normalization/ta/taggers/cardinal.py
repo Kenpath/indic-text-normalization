@@ -171,7 +171,7 @@ class CardinalFst(GraphFst):
         # For 210-299, 310-399, etc. (2-8): combined_form + நூற்றுப் + tens/teens
         # Pattern: digit (2-8) + tens/teens -> combined_form + நூற்றுப் + tens/teens
         graph_210_899 = (
-            hundreds_combined + pynutil.insert(" நூற்றுப்") + insert_space + teens_ties
+            hundreds_combined + pynutil.insert("நூற்று") + insert_space + teens_ties
         )
         
         # Special case: 910-999: தொள்ளாயிரத்து + tens/teens

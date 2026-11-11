@@ -22,7 +22,7 @@ from indic_text_normalization.pa.taggers.decimal import quantities
 class DecimalFst(GraphFst):
     """
     Finite state transducer for classifying decimal, e.g.
-        decimal { negative: "true" integer_part: "बारह"  fractional_part: "पाँच शून्य शून्य छह" quantity: "अरब" } -> ऋणात्मक बारह दशमलव पाँच शून्य शून्य छह
+        decimal { negative: "true" integer_part: "बारह"  fractional_part: "पाँच शून्य शून्य छह" quantity: "अरब" } -> ऋणात्मक बारह ਦਸ਼ਮਲਵ पाँच शून्य शून्य छह
         decimal { integer_part: "बारह" quantity: "billion" } -> बारह अरब
 
     """
@@ -37,7 +37,7 @@ class DecimalFst(GraphFst):
             pynutil.delete("fractional_part: \"") + pynini.closure(NEMO_NOT_QUOTE, 1) + pynutil.delete("\"")
         )
 
-        self.fractional = pynutil.insert(" दशमलव ") + self.fractional_default
+        self.fractional = pynutil.insert(" ਦਸ਼ਮਲਵ ") + self.fractional_default
 
         self.quantity = (
             delete_space + insert_space + pynutil.delete("quantity: \"") + quantities + pynutil.delete("\"")

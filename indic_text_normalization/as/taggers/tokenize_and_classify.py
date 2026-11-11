@@ -19,6 +19,8 @@ import time
 import pynini
 from pynini.lib import pynutil
 
+from indic_text_normalization.grammar_utils import exclude
+
 from ..graph_utils import (
     NEMO_DIGIT,
     NEMO_AS_DIGIT,
@@ -156,7 +158,7 @@ class ClassifyFst(GraphFst):
 
             start_time = time.time()
             telephone = TelephoneFst()
-            telephone_graph = telephone.fst
+            telephone_graph = exclude(telephone.fst, decimal_graph, date_graph)
             logging.debug(f"telephone: {time.time() - start_time:.2f}s -- {telephone_graph.num_states()} nodes")
 
             start_time = time.time()
@@ -281,9 +283,9 @@ class ClassifyFst(GraphFst):
             special_chars = pynini.union(
                 pynini.accep("&"), pynini.accep("?"), pynini.accep("!"), 
                 pynini.accep("#"), pynini.accep("$"), pynini.accep("%"), 
-                pynini.accep("^"), pynini.accep("*"), pynini.accep("/"), 
+                pynini.accep("^"), pynini.accep("*"),
                 pynini.accep("@"), pynini.accep("~"), pynini.accep("`"), 
-                pynini.accep("+"), pynini.accep(";"), pynini.accep(":"), 
+                pynini.accep("+"), pynini.accep(";"),
                 pynini.accep("_")  # Removed comma - it's used in numbers
             ).optimize()
             

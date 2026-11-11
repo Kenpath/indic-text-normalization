@@ -13,6 +13,7 @@
 # limitations under the License.
 
 import pynini
+from indic_text_normalization.grammar_utils import minor_amount, precise_money
 from pynini.lib import pynutil
 
 from indic_text_normalization.kn.graph_utils import GraphFst, insert_space
@@ -56,7 +57,7 @@ class MoneyFst(GraphFst):
         )
         fraction = (
             pynutil.insert('fractional_part: "')
-            + (pynutil.add_weight(cardinal_with_commas, -0.1) | cardinal_graph)
+            + minor_amount(cardinal_graph, "kn")
             + pynutil.insert('"')
         )
         currency_minor = pynutil.insert('currency_min: "') + pynutil.insert("centiles") + pynutil.insert('"')
@@ -103,6 +104,6 @@ class MoneyFst(GraphFst):
             | pynutil.add_weight(graph_major_only_suffix | graph_major_and_minor_suffix, 0.5)
         )
 
-        graph = graph_currencies.optimize()
+        graph = (graph_currencies | precise_money(cardinal_graph, "kn")).optimize()
         final_graph = self.add_tokens(graph)
         self.fst = final_graph

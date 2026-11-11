@@ -1,251 +1,135 @@
 # Indic Text Normalization
 
-A production-ready, comprehensive Python package for text normalization across multiple Indian languages, built on Weighted Finite-State Transducers (WFST) using Pynini.
+Convert written text into spoken text before sending it to TTS. This package extends [NVIDIA NeMo Text Processing](https://github.com/NVIDIA/NeMo-text-processing) with Indic language grammars built using Pynini/OpenFST.
 
-> **Note:** This project is an extension of [NVIDIA NeMo Text Processing](https://github.com/NVIDIA/NeMo-text-processing), focused on providing comprehensive support for Indic languages. It maintains the same architecture and a similar API while adding specialized language modules for 19 Indian languages.
+Supported language codes: `en`, `hi`, `bn`, `kn`, `ta`, `te`, `mr`, `gu`, `ml`, `ne`, `sa`, `pa`, `as`, `brx`, `doi`, `bho`, `mag`, `mai`, `hne`.
 
-## Overview
-
-`indic-text-normalization` is a production-ready, WFST-based library that provides **deterministic, low-latency, and explainable** text normalization for **TTS, ASR, and NLP** pipelines, converting semiotic entities (numbers, dates, currency) into spoken form across 19 Indian languages.
-
-## Supported Languages
-
-- **Hindi** (hi) - हिन्दी
-- **Bengali** (bn) - বাংলা
-- **Marathi** (mr) - मराठी
-- **Telugu** (te) - తెలుగు
-- **Kannada** (kn) - ಕನ್ನಡ
-- **Bhojpuri** (bho) - भोजपुरी
-- **Magahi** (mag) - मगही
-- **Chhattisgarhi** (hne) - छत्तीसगढ़ी
-- **Maithili** (mai) - मैथिली
-- **Assamese** (as) - অসমীয়া
-- **Bodo** (brx) - बड़ो
-- **Dogri** (doi) - डोगरी
-- **Gujarati** (gu) - ગુજરાતી
-- **Malayalam** (ml) - മലയാളം
-- **Punjabi** (pa) - ਪੰਜਾਬੀ
-- **Tamil** (ta) - தமிழ்
-- **English (Indian)** (en) - English
-- **Nepali** (ne) - नेपाली
-- **Sanskrit** (sa) - संस्कृत
-
-## Features
-
-### Semiotic Classes
-
-Each language module supports normalization of:
-
-- **Cardinal Numbers** - Both native script and Arabic numerals
-- **Ordinal Numbers** - First, second, third, etc.
-- **Decimal Numbers** - Decimal point verbalization
-- **Fractions** - Proper fraction handling
-- **Date** - Multiple date formats (DD/MM/YYYY, YYYY-MM-DD, etc.)
-- **Time** - 12-hour and 24-hour formats
-- **Telephone Numbers** - Digit-by-digit verbalization
-- **Measurements** - Units with proper verbalization
-- **Money** - Currency symbols and amounts
-- **Electronic** - Email addresses, URLs, hashtags
-- **Roman Numerals** - Conversion to spoken form
-- **Abbreviations** - Common abbreviations expansion
-- **Whitelist** - Custom word mappings
+The language grammars handle numbers, decimals, money, fractions, dates, times, phone numbers, measurements, abbreviations, and electronic text. Coverage and pronunciation vary by language. The regression corpus measures specific behavior; it does not establish complete linguistic coverage.
 
 ## Installation
 
-### Prerequisites
+Use Python 3.10–3.12; Python 3.12 is the verified macOS setup. The runtime needs Pynini, joblib, regex, sacremoses, and tqdm. There is no Torch, Transformers, model download, or CUDA requirement.
 
-- Python 3.10, 3.11, or 3.12
-- For macOS: Homebrew (for installing OpenFST)
+### macOS without Conda
 
-### Method 1: Using `uv` (Recommended for macOS)
-
-[`uv`](https://github.com/astral-sh/uv) is a fast Python package installer. This is the recommended method for macOS users.
+Install Xcode Command Line Tools if no C++ compiler is available, then install OpenFST and a supported Python:
 
 ```bash
-# Install uv if not already installed
-curl -LsSf https://astral.sh/uv/install.sh | sh
-# or with Homebrew: brew install uv
-
-# Install OpenFST (required for pynini)
-brew install openfst
-
-# Create virtual environment
-uv venv
-source .venv/bin/activate  # On macOS/Linux
-
-# Install pynini with proper compiler flags
-CPLUS_INCLUDE_PATH=/opt/homebrew/include LIBRARY_PATH=/opt/homebrew/lib uv pip install -e .
-```
-
-**Note**: The project uses `pynini>=2.1.6.post1` which is compatible with the latest OpenFST (1.8.4+).
-
-### Method 2: Using Conda
-
-```bash
-conda create -n indic_tn python=3.10
-conda activate indic_tn
-conda install -c conda-forge pynini
-pip install -r requirements.txt
-```
-
-### Method 3: Using pip (macOS)
-
-```bash
-# Install OpenFST
-brew install openfst
-
-# Create virtual environment
-python3 -m venv .venv
+brew install python@3.12 openfst uv
+uv venv --python python3.12
 source .venv/bin/activate
-
-# Install pynini with proper compiler flags
-CPLUS_INCLUDE_PATH=/opt/homebrew/include LIBRARY_PATH=/opt/homebrew/lib pip install pynini
-
-# Install all dependencies
-pip install -r requirements.txt
+CPLUS_INCLUDE_PATH="$(brew --prefix openfst)/include" \
+LIBRARY_PATH="$(brew --prefix openfst)/lib" \
+uv pip install -e .
 ```
 
-### Troubleshooting
+Pynini builds from source on this platform. The first install can take several minutes. These flags work with either the Apple Silicon or Intel Homebrew prefix.
 
-**macOS ARM (M1/M2/M3) Users**: If you encounter compilation errors with pynini, ensure:
-- OpenFST is installed via Homebrew: `brew install openfst`
-- Use the compiler flags when installing pynini: `CPLUS_INCLUDE_PATH=/opt/homebrew/include LIBRARY_PATH=/opt/homebrew/lib`
-
-**Version Compatibility**: This package requires `pynini>=2.1.7` which is compatible with OpenFST 1.8.4+. Older versions of pynini (2.1.6.post1 and below) may have compatibility issues with newer OpenFST installations.
-
-
-## Usage
-
-### Basic Usage
-
-```python
-from indic_text_normalization import Normalizer
-
-# Initialize normalizer for a specific language
-normalizer = Normalizer(input_case='cased', lang='hi')
-
-# Normalize text
-text = "मैं 25 साल का हूं और मेरा फोन नंबर 9876543210 है।"
-normalized = normalizer.normalize(text)
-print(normalized)
-# Output: मैं पच्चीस साल का हूं और मेरा फोन नंबर नौ आठ सात छह पांच चार तीन दो एक शून्य है।
-```
-
-### Language-Specific Examples
-
-**Tamil:**
-```python
-normalizer = Normalizer(input_case='cased', lang='ta')
-text = "எனக்கு 1,234 ரூபாய் வேண்டும்"
-normalized = normalizer.normalize(text)
-```
-
-**Malayalam:**
-```python
-normalizer = Normalizer(input_case='cased', lang='ml')
-text = "സമയം 10:30 ആണ്"
-normalized = normalizer.normalize(text)
-```
-
-**Gujarati:**
-```python
-normalizer = Normalizer(input_case='cased', lang='gu')
-text = "તારીખ 15/08/2024 છે"
-normalized = normalizer.normalize(text)
-```
-
-## Project Structure
-
-```
-indic-text-normalization/
-├── text_normalization/
-│   ├── hi/          # Hindi
-│   ├── ta/          # Tamil
-│   ├── ml/          # Malayalam
-│   ├── gu/          # Gujarati
-│   ├── as/          # Assamese
-│   ├── mai/         # Maithili
-│   ├── mag/         # Magadhi
-│   ├── hne/         # Chhattisgarhi
-│   ├── brx/         # Bodo
-│   ├── doi/         # Dogri
-│   ├── pa/          # Punjabi
-│   └── sa/          # Sanskrit
-├── tests/           # Test notebooks and scripts
-└── README.md
-```
-
-Each language directory contains:
-- `taggers/` - FST-based taggers for each semiotic class
-- `verbalizers/` - FST-based verbalizers for converting tagged text to spoken form
-- `data/` - TSV files with language-specific terminology
-- `tokenize_and_classify.py` - Main classification logic
-
-## Testing
-
-Tests are available in the `tests/` directory for each language:
+### Linux
 
 ```bash
-python tests/run_tests.py --lang hi
-python tests/run_tests.py --lang ta
-python tests/run_tests.py --lang mr
-python tests/run_tests.py --lang te
-python tests/run_tests.py --lang kn
-python tests/run_tests.py --lang gu
-python tests/run_tests.py --lang as
-python tests/run_tests.py --lang brx
-python tests/run_tests.py --lang doi
-python tests/run_tests.py --lang pu
-python tests/run_tests.py --lang mai
-python tests/run_tests.py --lang mag
-python tests/run_tests.py --lang hne
-# ... etc.
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
 ```
+
+[Pynini 2.1.7](https://pypi.org/project/pynini/2.1.7/) supplies Linux x86_64 wheels. Other platforms may need a C++ compiler and an OpenFST build with the required extensions; see the Pynini installation instructions.
+
+### Conda
+
+```bash
+conda create -n indic_tn -c conda-forge python=3.12 pynini=2.1.7
+conda activate indic_tn
+python -m pip install -e .
+```
+
+Install into the activated environment. If pip tries to rebuild Pynini unexpectedly, check `python -c "import sys, pynini; print(sys.executable, pynini.__version__)"`. Avoid mixing the system interpreter with an unrelated Conda environment. `requirements.txt` installs this package; dependencies are defined once in `pyproject.toml`.
+
+## TTS usage
+
+Create one normalizer per language and reuse it. Compiling the grammars costs substantially more than normalizing a sentence; use a persistent cache for subsequent starts.
+
+```python
+from indic_text_normalization import Normalizer, NormalizationError
+
+normalizer = Normalizer(lang="kn", cache_dir=".cache/indic_tn")
+print(normalizer.normalize("₹0.05"))
+# ಐದು ಪೈಸೆ
+print(normalizer.normalize("12:30:45"))
+# ಹನ್ನೆರಡು ಗಂಟೆಗೆ ಮೂವತ್ತು ನಿಮಿಷ ನಲವತ್ತೈದು ಸೆಕೆಂಡ್
+
+texts = normalizer.normalize_list(["೧೨೩", "₹0.5"], batch_size=20, n_jobs=1)
+```
+
+Input is normalized to NFC and Unicode decimal digits are accepted, including native, mixed, and fullwidth digits. Seven or ten unseparated digits can be interpreted as a phone number by a language grammar. Explicit formats such as dates and decimals take precedence over the phone grammar where those formats overlap.
+
+Kannada decimals joined to a suffix with a hyphen or em dash keep a TTS pause cue: `3.14-ಅಲ್ಲಿ` becomes `ಮೂರು ದಶಮಲವ ಒಂದು ನಾಲ್ಕು, ಅಲ್ಲಿ`. The comma marks the boundary after the full decimal; it does not change the digits. The actual pause depends on your TTS model.
+
+Failures raise `NormalizationError` by default, so an invalid verbalization cannot silently reach TTS. If your application deliberately wants to preserve failed inputs, construct `Normalizer(lang="kn", on_error="keep")`; it returns the exact original input and logs a warning through `Indic-Text-Normalization`. Configure application logging to collect these warnings.
+
+Unknown words can pass through a language grammar unchanged. An unchanged result is not proof that every entity was recognized. Domain vocabulary and abbreviations can be supplied through a TSV whitelist (`written<TAB>spoken`) using the constructor's `whitelist` argument.
+Explicit whitelist entries take precedence over automatic measurement and formula expansion.
+
+## Scientific text and formulas
+
+A shared parser handles arithmetic, comparisons, nested grouping, powers, numeric subscripts, Greek letters, scientific notation, common unary functions, and compound units. It uses each locale's number and symbol vocabulary. Formula text is parsed without execution, and decimal digits are read from their original spelling rather than rounded through floating-point arithmetic.
+
+```python
+english = Normalizer(lang="en", cache_dir=".cache/indic_tn")
+print(english.normalize_math("(x+1)/(x-1)"))
+# open parenthesis x plus one close parenthesis divided by open parenthesis x minus one close parenthesis
+print(english.normalize_math("E=mc²"))
+# E equals open parenthesis m times open parenthesis c to the power of two close parenthesis close parenthesis
+print(english.normalize("The value is 1e-9."))
+# The value is one times ten to the power of minus nine.
+print(english.normalize("9.81 m/s²"))
+# nine point eight one meters per second to the power of two
+print(english.normalize(r"Use \(\frac{x+1}{2}\) here."))
+# Use open parenthesis x plus one close parenthesis divided by two here.
+```
+
+Use `normalize_math()` when an input is known to be a formula. In prose, delimit formulas using `\(...\)`, `\[...\]`, or `$$...$$`. Whole formulas, scientific notation, compound units, and embedded `<math>...</math>` are also recognized automatically. Single-dollar delimiters need a mathematical operator so pairs of currency amounts are not treated as equations.
+
+Supported LaTeX includes `\frac`, `\sqrt`, Greek letter commands, `\times`, `\cdot`, `\div`, comparisons, braced powers/subscripts, and the unary functions `sqrt`, `sin`, `cos`, `tan`, `log`, `ln`, `exp`, `abs`. Presentation MathML supports `math`, `mrow`, `mn`, `mi`, `mo`, `mfrac`, `msup`, `msub`, and `msqrt`.
+
+Latin variables remain letter names. Known units use the locale's unit table; unknown units and unsupported structured formulas raise an error in `normalize_math()`. Matrices, bounded integrals/summations, arbitrary LaTeX macros, and chemical expressions need additional domain grammars. Text containing unmarked unsupported math may still pass through the ordinary language grammar; delimit it or use the explicit API when correctness is required. Formula size and nesting are bounded.
+
+Measurements share a reader across all 19 languages, including decimal/scientific quantities, fractions, ranges, and compound units with spaces (`5 kg / m²`). Liter aliases (`L`/`l`, `mL`/`ml`) are accepted. Unit symbols keep their case: `mW` means milliwatt and `MW` means megawatt. Standalone symbols and unsupported spellings can remain unchanged in prose; unit names are expanded when attached to a quantity.
+
+Money reads one decimal currency digit as tenths (`₹0.5` → fifty paise), two as hundredths (`₹0.05` → five paise), and longer fractional spellings as decimals without rounding. The currency tables use the existing two-digit minor-unit convention; this is not a currency precision database.
+
+## JSONL manifests
+
+```python
+normalizer.normalize_manifest(
+    "input.jsonl", output_filename="spoken.jsonl",
+    text_field="text", output_field="spoken", batch_size=100, n_jobs=2,
+)
+```
+
+Each input line must be a JSON object. Other fields and input order are preserved. Output is written to a unique temporary file beside the destination and replaced only after the complete run succeeds. A failed run leaves an existing destination intact. Input and output paths must differ.
+
+## Tests
+
+```bash
+python -m unittest discover -s tests -p test_regressions.py -v
+python tests/run_tests.py --lang kn --cache-dir .cache/indic_tn
+python tests/run_tests.py --lang all --cache-dir .cache/indic_tn
+```
+
+The corpus lives in `data/test_cases/<lang>.txt`:
+
+```text
+123|||cardinal
+₹0.05|||money|||ಐದು ಪೈಸೆ
+```
+
+Two-field rows are legacy smoke cases. Three-field rows assert exact spoken output. The runner reports those counts separately and exits with status 1 for failures, mismatches, missing files, or an empty selection. Use `--category money` or `--verbose` to investigate a category. See [tests/README.md](tests/README.md).
 
 ## Development
 
-### Adding a New Language
+Language modules contain `taggers/`, `verbalizers/`, and lexical TSV files under `data/`. Shared grammar helpers live in `grammar_utils.py`; structured mathematics lives in `math_normalization.py`. Keep language-specific words in the data files and add expected-output cases for changed behavior.
 
-1. Create a new directory under `text_normalization/` with the language code
-2. Replicate the structure from an existing language (e.g., Hindi)
-3. Update all TSV data files with native terminology
-4. Modify taggers and verbalizers for language-specific rules
-5. Update `normalizer.py` to include the new language
-6. Create test cases
+Compiled caches are namespaced by Pynini version, grammar source/data, and custom whitelist contents. Existing caches remain separate when these inputs change. Old cache directories can be removed when no application is using them.
 
-### Contributing
-
-Contributions are welcome! Please ensure:
-- All data uses authentic native terminology
-- Code follows existing patterns and structure
-- Test cases are provided for new features
-- Documentation is updated
-
-## Technical Details
-
-### WFST Architecture
-
-The normalization pipeline uses Weighted Finite-State Transducers (WFST) implemented with Pynini:
-
-1. **Tokenization** - Input text is tokenized
-2. **Classification** - Each token is classified into semiotic classes
-3. **Verbalization** - Classified tokens are converted to spoken form
-4. **Post-processing** - Final cleanup and formatting
-
-### Digit Handling
-
-- **Arabic Digits** (0-9) - Converted to native script or verbalized directly
-- **Native Script Digits** - Devanagari (०-९), Tamil (௦-௯), etc.
-- **Mixed Input** - Handles both digit systems in the same text
-
-## License
-
-This project is licensed under the Apache 2.0 License. See the [LICENSE](LICENSE) file for details.
-
-## Acknowledgments
-
-This project is built upon [NVIDIA NeMo Text Processing](https://github.com/NVIDIA/NeMo-text-processing), extending it with comprehensive support for 19 Indian languages. We are grateful to NVIDIA and Google for their foundational work on WFST-based text normalization.
-
-## Support
-
-For questions, bug reports, or feature requests, please open an issue on the GitHub repository.
+Licensed under Apache 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE) for attribution to NVIDIA and Google.

@@ -5,7 +5,7 @@ import pynini
 from pynini.examples import plurals
 from pynini.lib import pynutil
 
-from indic_text_normalization.hi.graph_utils import NEMO_NOT_SPACE, NEMO_SIGMA, GraphFst
+from ..graph_utils import NEMO_NOT_SPACE, NEMO_SIGMA, GraphFst
 
 
 class PunctuationFst(GraphFst):

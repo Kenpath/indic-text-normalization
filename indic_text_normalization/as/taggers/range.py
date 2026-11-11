@@ -16,7 +16,7 @@
 import pynini
 from pynini.lib import pynutil
 
-from indic_text_normalization.hi.graph_utils import NEMO_DIGIT, GraphFst, convert_space
+from ..graph_utils import NEMO_DIGIT, GraphFst, convert_space
 
 
 class RangeFst(GraphFst):

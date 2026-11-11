@@ -26,19 +26,11 @@ classifiers = [
 ]
 keywords = ["indic", "hindi", "bengali", "tamil", "telugu", "tts", "asr", "text-processing", "text-normalization", "wfst", "pynini", "nemo"]
 dependencies = [
-    "cdifflib",
-    "editdistance",
-    "inflect",
-    "joblib",
-    "pandas",
+    "joblib>=1.3",
     "regex",
     "sacremoses>=0.0.43",
-    "setuptools>=65.5.1",
     "tqdm>=4.41.0",
-    "transformers",
-    "wget",
-    "wrapt",
-    "pynini>=2.1.7",
+    "pynini>=2.1.7,<2.2",
 ]
 
 [project.urls]

@@ -38,7 +38,7 @@ class FractionFst(GraphFst):
         integer = pynutil.delete("integer_part: \"") + pynini.closure(NEMO_NOT_QUOTE) + pynutil.delete("\" ")
         numerator = pynutil.delete("numerator: \"") + pynini.closure(NEMO_NOT_QUOTE) + pynutil.delete("\" ")
         denominator = pynutil.delete("denominator: \"") + pynini.closure(NEMO_NOT_QUOTE) + pynutil.delete("\"")
-        insert_bata = pynutil.insert(" ಬಿಟ್ಟು ")
+        insert_bata = pynutil.insert(" ಭಾಗಿಸಿ ")
         insert_aur = pynutil.insert(" ಮತ್ತು ")
         graph_quarter = (
             pynutil.delete("morphosyntactic_features: \"") + pynini.closure(NEMO_NOT_QUOTE, 1) + pynutil.delete("\"")
@@ -48,7 +48,7 @@ class FractionFst(GraphFst):
 
         self.graph = (
             optional_sign
-            + pynini.closure(pynini.closure(integer, 0, 1) + insert_space + insert_aur)
+            + pynini.closure(integer + insert_aur, 0, 1)
             + fraction_default
         ) | graph_quarter
 
@@ -56,4 +56,3 @@ class FractionFst(GraphFst):
 
         delete_tokens = self.delete_tokens(graph)
         self.fst = delete_tokens.optimize()
-

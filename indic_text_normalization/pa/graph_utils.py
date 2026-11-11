@@ -31,11 +31,11 @@ NEMO_HI_DIGIT = pynini.union("०", "१", "२", "३", "४", "५", "६", "�
 NEMO_HI_NON_ZERO = pynini.union("१", "२", "३", "४", "५", "६", "७", "८", "९").optimize()
 NEMO_HI_ZERO = "०"
 
-HI_DEDH = "डेढ़"  # 1.5
-HI_DHAI = "ढाई"  # 2.5
-HI_SAVVA = "सवा"  # quarter more (1.25)
-HI_SADHE = "साढ़े"  # half more (X.5)
-HI_PAUNE = "पौने"  # quarter less (0.75)
+HI_DEDH = "ਡੇਢ"  # 1.5
+HI_DHAI = "ਢਾਈ"  # 2.5
+HI_SAVVA = "ਸਵਾ"  # quarter more (1.25)
+HI_SADHE = "ਸਾਢੇ"  # half more (X.5)
+HI_PAUNE = "ਪੌਣੇ"  # quarter less (0.75)
 
 NEMO_LOWER = pynini.union(*string.ascii_lowercase).optimize()
 NEMO_UPPER = pynini.union(*string.ascii_uppercase).optimize()
@@ -86,7 +86,7 @@ MIN_NEG_WEIGHT = -0.0001
 MIN_POS_WEIGHT = 0.0001
 INPUT_CASED = "cased"
 INPUT_LOWER_CASED = "lower_cased"
-MINUS = pynini.union(" ऋणात्मक ", " ऋणात्मक ").optimize()
+MINUS = pynini.union(" ਰਿਣਾਤਮਕ ", " ਰਿਣਾਤਮਕ ").optimize()
 
 
 def capitalized_input_graph(

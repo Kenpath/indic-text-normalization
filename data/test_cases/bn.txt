@@ -119,3 +119,16 @@ The meeting is at 12:30 on 15-06-2024.|||mixed
 09:15|||time
 23:59|||time
 9:15|||time
+
+# OUTPUT REGRESSIONS (input|||category|||expected spoken text)
+₹0.05|||money|||পাঁচ পয়সা
+9.81 m/s²|||scientific|||নয় দশমিক আট এক মিটার ভাগ সেকেন্ড এর ঘাত দুই
+3/4|||fraction|||তিন ভাগ চার
+
+# Measurements: unit spelling, prefix case, and attached quantities
+12kg|||measure|||বারো কিলোগ্রাম
+5 mL|||measure|||পাঁচ মিলিলিটার
+5 mA|||measure|||পাঁচ মিলিঅ্যাম্পিয়ার
+5 MW|||measure|||পাঁচ মেগাওয়াট
+5 mW|||measure|||পাঁচ মিলিওয়াট
+5 kWh|||measure|||পাঁচ কিলোওয়াট ঘণ্টা

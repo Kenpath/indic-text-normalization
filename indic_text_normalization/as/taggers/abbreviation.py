@@ -16,7 +16,7 @@
 import pynini
 from pynini.lib import pynutil
 
-from indic_text_normalization.hi.graph_utils import NEMO_UPPER, GraphFst, insert_space
+from ..graph_utils import NEMO_UPPER, GraphFst, insert_space
 
 
 class AbbreviationFst(GraphFst):

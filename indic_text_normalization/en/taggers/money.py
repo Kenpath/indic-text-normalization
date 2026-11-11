@@ -195,5 +195,6 @@ class MoneyFst(GraphFst):
             )
 
         final_graph += graph_per_units.ques
+        final_graph = pynini.closure(pynini.cross("-", 'negative: "true" '), 0, 1) + final_graph
         final_graph = self.add_tokens(final_graph.optimize())
         self.fst = final_graph.optimize()

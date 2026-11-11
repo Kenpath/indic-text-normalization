@@ -80,7 +80,7 @@ class CardinalFst(GraphFst):
             return digit_graph + suffix + (zero**zeros_counts) + insert_space + sub_graph
 
         # Hundred graph
-        suffix_hundreds = pynutil.insert(" सौ")
+        suffix_hundreds = pynutil.insert(" ਸੌ")
         graph_hundreds = create_graph_suffix(digit, suffix_hundreds, 2)
         graph_hundreds |= create_larger_number_graph(digit, suffix_hundreds, 1, digit)
         graph_hundreds |= create_larger_number_graph(digit, suffix_hundreds, 0, teens_ties)
@@ -94,7 +94,7 @@ class CardinalFst(GraphFst):
         self.graph_hundreds_as_thousand = graph_hundreds_as_thousand
 
         # Thousands and Ten thousands graph
-        suffix_thousands = pynutil.insert(" हज़ार")
+        suffix_thousands = pynutil.insert(" ਹਜ਼ਾਰ")
         graph_thousands = create_graph_suffix(digit, suffix_thousands, 3)
         graph_thousands |= create_larger_number_graph(digit, suffix_thousands, 2, digit)
         graph_thousands |= create_larger_number_graph(digit, suffix_thousands, 1, teens_ties)
@@ -110,7 +110,7 @@ class CardinalFst(GraphFst):
         self.graph_ten_thousands = graph_ten_thousands
 
         # Lakhs graph and ten lakhs graph
-        suffix_lakhs = pynutil.insert(" लाख")
+        suffix_lakhs = pynutil.insert(" ਲੱਖ")
         graph_lakhs = create_graph_suffix(digit, suffix_lakhs, 5)
         graph_lakhs |= create_larger_number_graph(digit, suffix_lakhs, 4, digit)
         graph_lakhs |= create_larger_number_graph(digit, suffix_lakhs, 3, teens_ties)
@@ -130,7 +130,7 @@ class CardinalFst(GraphFst):
         self.graph_ten_lakhs = graph_ten_lakhs
 
         # Crores graph ten crores graph
-        suffix_crores = pynutil.insert(" करोड़")
+        suffix_crores = pynutil.insert(" ਕਰੋੜ")
         graph_crores = create_graph_suffix(digit, suffix_crores, 7)
         graph_crores |= create_larger_number_graph(digit, suffix_crores, 6, digit)
         graph_crores |= create_larger_number_graph(digit, suffix_crores, 5, teens_ties)
@@ -152,7 +152,7 @@ class CardinalFst(GraphFst):
         graph_ten_crores.optimize()
 
         # Arabs graph and ten arabs graph
-        suffix_arabs = pynutil.insert(" अरब")
+        suffix_arabs = pynutil.insert(" ਅਰਬ")
         graph_arabs = create_graph_suffix(digit, suffix_arabs, 9)
         graph_arabs |= create_larger_number_graph(digit, suffix_arabs, 8, digit)
         graph_arabs |= create_larger_number_graph(digit, suffix_arabs, 7, teens_ties)
@@ -178,7 +178,7 @@ class CardinalFst(GraphFst):
         graph_ten_arabs.optimize()
 
         # Kharabs graph and ten kharabs graph
-        suffix_kharabs = pynutil.insert(" खरब")
+        suffix_kharabs = pynutil.insert(" ਖਰਬ")
         graph_kharabs = create_graph_suffix(digit, suffix_kharabs, 11)
         graph_kharabs |= create_larger_number_graph(digit, suffix_kharabs, 10, digit)
         graph_kharabs |= create_larger_number_graph(digit, suffix_kharabs, 9, teens_ties)
@@ -208,7 +208,7 @@ class CardinalFst(GraphFst):
         graph_ten_kharabs.optimize()
 
         # Nils graph and ten nils graph
-        suffix_nils = pynutil.insert(" नील")
+        suffix_nils = pynutil.insert(" ਨੀਲ")
         graph_nils = create_graph_suffix(digit, suffix_nils, 13)
         graph_nils |= create_larger_number_graph(digit, suffix_nils, 12, digit)
         graph_nils |= create_larger_number_graph(digit, suffix_nils, 11, teens_ties)
@@ -242,7 +242,7 @@ class CardinalFst(GraphFst):
         graph_ten_nils.optimize()
 
         # Padmas graph and ten padmas graph
-        suffix_padmas = pynutil.insert(" पद्म")
+        suffix_padmas = pynutil.insert(" ਪਦਮ")
         graph_padmas = create_graph_suffix(digit, suffix_padmas, 15)
         graph_padmas |= create_larger_number_graph(digit, suffix_padmas, 14, digit)
         graph_padmas |= create_larger_number_graph(digit, suffix_padmas, 13, teens_ties)
@@ -280,7 +280,7 @@ class CardinalFst(GraphFst):
         graph_ten_padmas.optimize()
 
         # Shankhs graph and ten shankhs graph
-        suffix_shankhs = pynutil.insert(" शंख")
+        suffix_shankhs = pynutil.insert(" ਸ਼ੰਖ")
         graph_shankhs = create_graph_suffix(digit, suffix_shankhs, 17)
         graph_shankhs |= create_larger_number_graph(digit, suffix_shankhs, 16, digit)
         graph_shankhs |= create_larger_number_graph(digit, suffix_shankhs, 15, teens_ties)
@@ -379,23 +379,23 @@ class CardinalFst(GraphFst):
         ).optimize()
 
         delete_comma = pynutil.delete(",")
-        intl_thousand = (group_1_3 + delete_comma + pynutil.insert(" हज़ार ") + group_3).optimize()
+        intl_thousand = (group_1_3 + delete_comma + pynutil.insert(" ਹਜ਼ਾਰ ") + group_3).optimize()
         intl_thousand_zero_tail = (
-            group_1_3 + delete_comma + pynutil.insert(" हज़ार") + pynutil.delete(pynini.union("०००", "000"))
+            group_1_3 + delete_comma + pynutil.insert(" ਹਜ਼ਾਰ") + pynutil.delete(pynini.union("०००", "000"))
         ).optimize()
         intl_million = (
             group_1_3
             + delete_comma
-            + pynutil.insert(" मिलियन ")
+            + pynutil.insert(" ਮਿਲੀਅਨ ")
             + group_3_nonzero
             + delete_comma
-            + pynutil.insert(" हज़ार ")
+            + pynutil.insert(" ਹਜ਼ਾਰ ")
             + group_3
         ).optimize()
         intl_million_zero_thousand = (
             group_1_3
             + delete_comma
-            + pynutil.insert(" मिलियन ")
+            + pynutil.insert(" ਮਿਲੀਅਨ ")
             + pynutil.delete(pynini.union("०००", "000"))
             + delete_comma
             + group_3
@@ -403,28 +403,28 @@ class CardinalFst(GraphFst):
         intl_billion = (
             group_1_3
             + delete_comma
-            + pynutil.insert(" बिलियन ")
+            + pynutil.insert(" ਬਿਲੀਅਨ ")
             + group_3_nonzero
             + delete_comma
-            + pynutil.insert(" मिलियन ")
+            + pynutil.insert(" ਮਿਲੀਅਨ ")
             + group_3_nonzero
             + delete_comma
-            + pynutil.insert(" हज़ार ")
+            + pynutil.insert(" ਹਜ਼ਾਰ ")
             + group_3
         ).optimize()
         intl_trillion = (
             group_1_3
             + delete_comma
-            + pynutil.insert(" ट्रिलियन ")
+            + pynutil.insert(" ਟ੍ਰਿਲੀਅਨ ")
             + group_3_nonzero
             + delete_comma
-            + pynutil.insert(" बिलियन ")
+            + pynutil.insert(" ਬਿਲੀਅਨ ")
             + group_3_nonzero
             + delete_comma
-            + pynutil.insert(" मिलियन ")
+            + pynutil.insert(" ਮਿਲੀਅਨ ")
             + group_3_nonzero
             + delete_comma
-            + pynutil.insert(" हज़ार ")
+            + pynutil.insert(" ਹਜ਼ਾਰ ")
             + group_3
         ).optimize()
         strict_intl_with_commas = (

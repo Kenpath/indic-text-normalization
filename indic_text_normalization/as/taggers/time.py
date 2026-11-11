@@ -30,20 +30,20 @@ from ..graph_utils import (
 from ..utils import get_abs_path
 
 # Time patterns specific to time tagger
-HI_DOUBLE_ZERO = "००"
-HI_TIME_FIFTEEN = ":१५"  # :15
-HI_TIME_THIRTY = ":३०"  # :30
-HI_TIME_FORTYFIVE = ":४५"  # :45
+HI_DOUBLE_ZERO = "০০"
+HI_TIME_FIFTEEN = ":১৫"  # :15
+HI_TIME_THIRTY = ":৩০"  # :30
+HI_TIME_FORTYFIVE = ":৪৫"  # :45
 
 # Arabic time patterns
 AR_TIME_FIFTEEN = ":15"
 AR_TIME_THIRTY = ":30"
 AR_TIME_FORTYFIVE = ":45"
 
-# Convert Arabic digits (0-9) to Hindi digits (०-९)
+# Convert Arabic digits (0-9) to Hindi digits (০-৯)
 arabic_to_hindi_digit = pynini.string_map([
-    ("0", "०"), ("1", "१"), ("2", "२"), ("3", "३"), ("4", "४"),
-    ("5", "५"), ("6", "६"), ("7", "७"), ("8", "८"), ("9", "९")
+    ("0", "০"), ("1", "১"), ("2", "২"), ("3", "৩"), ("4", "৪"),
+    ("5", "৫"), ("6", "৬"), ("7", "৭"), ("8", "৮"), ("9", "৯")
 ]).optimize()
 arabic_to_hindi_number = pynini.closure(arabic_to_hindi_digit).optimize()
 
@@ -55,9 +55,9 @@ seconds_graph = pynini.string_file(get_abs_path("data/time/seconds.tsv"))
 class TimeFst(GraphFst):
     """
     Finite state transducer for classifying time, e.g.
-        १२:३०:३०  -> time { hours: "बारह" minutes: "तीस" seconds: "तीस" }
-        १:४०  -> time { hours: "एक" minutes: "चालीस" }
-        १:००  -> time { hours: "एक" }
+        ১২:৩০:৩০  -> time { hours: "बारह" minutes: "तीस" seconds: "तीस" }
+        ১:৪০  -> time { hours: "एक" minutes: "चालीस" }
+        ১:০০  -> time { hours: "एक" }
 
     Args:
         time: GraphFst
@@ -88,8 +88,8 @@ class TimeFst(GraphFst):
             # Match two Hindi digits
             NEMO_HI_DIGIT + NEMO_HI_DIGIT
         ) | (
-            # Match optional leading "०" (0 or 1 times) + Hindi digit
-            pynini.closure(pynutil.delete("०"), 0, 1) + NEMO_HI_DIGIT
+            # Match optional leading "০" (0 or 1 times) + Hindi digit
+            pynini.closure(pynutil.delete("০"), 0, 1) + NEMO_HI_DIGIT
         )
 
         # Support both Hindi and Arabic digits for hours and minutes
@@ -148,7 +148,7 @@ class TimeFst(GraphFst):
 
         # Support both Hindi and Arabic time patterns for dedh/dhai
         dedh_dhai_graph = (
-            pynini.string_map([("१" + HI_TIME_THIRTY, HI_DEDH), ("२" + HI_TIME_THIRTY, HI_DHAI)])
+            pynini.string_map([("১" + HI_TIME_THIRTY, HI_DEDH), ("২" + HI_TIME_THIRTY, HI_DHAI)])
             | pynini.string_map([("1" + AR_TIME_THIRTY, HI_DEDH), ("2" + AR_TIME_THIRTY, HI_DHAI)])
         )
 

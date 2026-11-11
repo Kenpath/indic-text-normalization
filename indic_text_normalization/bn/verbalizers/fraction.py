@@ -52,10 +52,10 @@ class FractionFst(GraphFst):
         )
 
         # Regular fraction: numerator + "ভাগ" + denominator
-        graph = numerator + pynutil.insert("ভাগ ") + denominator
+        graph = numerator + pynutil.insert(" ভাগ ") + denominator
 
         # Add "এবং" (and) for mixed numbers
-        conjunction = pynutil.insert("এবং ")
+        conjunction = pynutil.insert(" এবং ")
         integer = pynini.closure(integer + conjunction, 0, 1)
 
         graph = integer + graph

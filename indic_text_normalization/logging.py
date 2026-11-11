@@ -15,9 +15,5 @@ import logging
 
 # overriding with the library specific logger, so that it's possible to
 # customize in any downstream applications
-logger    = logging.getLogger("Indic-Text-Normalization")
-c_handler = logging.StreamHandler()
-logger.addHandler(c_handler)
-logger.setLevel(logging.INFO)
-logFormatter = logging.Formatter(fmt=' %(name)s :: %(levelname)-8s :: %(message)s')
-c_handler.setFormatter(logFormatter)
+logger = logging.getLogger("Indic-Text-Normalization")
+logger.addHandler(logging.NullHandler())

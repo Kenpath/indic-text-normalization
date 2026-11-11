@@ -21,9 +21,9 @@ from indic_text_normalization.pa.graph_utils import NEMO_NOT_QUOTE, GraphFst, de
 class TimeFst(GraphFst):
     """
     Finite state transducer for verbalizing time, e.g.
-        time { hours: "बारह"  minutes: "दस"  seconds: "दस" } -> बारह बजकर दस मिनट दस सेकंड
-        time { hours: "सात" minutes: "चालीस"" } -> सात बजकर चालीस मिनट
-        time { hours: "दस" } -> दस बजे
+        time { hours: "बारह"  minutes: "दस"  seconds: "दस" } -> बारह ਵੱਜ ਕੇ दस ਮਿੰਟ दस ਸਕਿੰਟ
+        time { hours: "सात" minutes: "चालीस"" } -> सात ਵੱਜ ਕੇ चालीस ਮਿੰਟ
+        time { hours: "दस" } -> दस ਵਜੇ
 
     Args:
         deterministic: if True will provide a single transduction option,
@@ -43,10 +43,10 @@ class TimeFst(GraphFst):
             pynutil.delete("seconds: \"") + pynini.closure(NEMO_NOT_QUOTE, 1) + pynutil.delete("\"") + insert_space
         )
 
-        insert_minute = pynutil.insert("मिनट")
-        insert_second = pynutil.insert("सेकंड")
-        insert_bajkar = pynutil.insert("बजकर")
-        insert_baje = pynutil.insert("बजे")
+        insert_minute = pynutil.insert("ਮਿੰਟ")
+        insert_second = pynutil.insert("ਸਕਿੰਟ")
+        insert_bajkar = pynutil.insert("ਵੱਜ ਕੇ")
+        insert_baje = pynutil.insert("ਵਜੇ")
 
         # hour minute second
         graph_hms = (

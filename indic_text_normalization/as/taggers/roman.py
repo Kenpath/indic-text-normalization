@@ -16,8 +16,8 @@
 import pynini
 from pynini.lib import pynutil
 
-from indic_text_normalization.hi.graph_utils import NEMO_ALPHA, NEMO_SIGMA, GraphFst
-from indic_text_normalization.hi.utils import get_abs_path, load_labels
+from ..graph_utils import NEMO_ALPHA, NEMO_SIGMA, GraphFst
+from ..utils import get_abs_path, load_labels
 
 
 class RomanFst(GraphFst):

@@ -56,20 +56,20 @@ class FractionFst(GraphFst):
         # Special cases (like English)
         # 1/2 -> "আধা" (half): numerator "এক" + denominator "দুই" -> "আধা"
         numerator_one_half = (
-            pynutil.delete("numerator: \"এক\"") + pynutil.delete("\" ")
+            pynutil.delete("numerator: \"এক\" ")
             + pynini.cross("denominator: \"দুই\"", "আধা")
         )
         
         # 1/4 -> "চতুৰ্থাংশ" (quarter): numerator "এক" + denominator "চাৰি" -> "চতুৰ্থাংশ"
         numerator_one_quarter = (
-            pynutil.delete("numerator: \"এক\"") + pynutil.delete("\" ")
+            pynutil.delete("numerator: \"এক\" ")
             + pynini.cross("denominator: \"চাৰি\"", "চতুৰ্থাংশ")
         )
         
         # 3/4 -> "তিনি চতুৰ্থাংশ" (three quarters): numerator "তিনি" + denominator "চাৰি" -> "তিনি চতুৰ্থাংশ"
         three_quarters = (
-            pynutil.delete("numerator: \"তিনি\"") + pynutil.delete("\" ")
-            + pynutil.insert("তিনি ")
+            pynutil.delete("numerator: \"তিন\" ")
+            + pynutil.insert("তিন ")
             + pynini.cross("denominator: \"চাৰি\"", "চতুৰ্থাংশ")
         )
         

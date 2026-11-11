@@ -15,13 +15,13 @@
 import pynini
 from pynini.lib import pynutil
 
-from indic_text_normalization.hi.graph_utils import (
+from ..graph_utils import (
     MIN_NEG_WEIGHT,
     NEMO_NOT_SPACE,
     GraphFst,
     convert_space,
 )
-from indic_text_normalization.hi.taggers.punctuation import PunctuationFst
+from .punctuation import PunctuationFst
 
 
 class WordFst(GraphFst):

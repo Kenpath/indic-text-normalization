@@ -13,9 +13,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from indic_text_normalization.normalize import Normalizer
+from indic_text_normalization.normalize import NormalizationError, Normalizer
 
-__all__ = ['Normalizer']
-__version__ = '1.0.0'
-
-from indic_text_normalization.normalize import Normalizer
+__all__ = ['Normalizer', 'NormalizationError']
+__version__ = '0.1.0'

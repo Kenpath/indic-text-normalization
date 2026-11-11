@@ -102,16 +102,16 @@
 ₹500|||money
 
 # ORDINAL (10 tests)
-१वां|||ordinal
-२वां|||ordinal
-१०वां|||ordinal
-२१वां|||ordinal
-१००वां|||ordinal
-1वां|||ordinal
-2वां|||ordinal
-10वां|||ordinal
-21वां|||ordinal
-100वां|||ordinal
+१तमः|||ordinal
+२तीयः|||ordinal
+१०तमः|||ordinal
+२१तमः|||ordinal
+१००तमः|||ordinal
+1तमः|||ordinal
+2तीयः|||ordinal
+10तमः|||ordinal
+21तमः|||ordinal
+100तमः|||ordinal
 
 # TELEPHONE (6 tests)
 मम दूरभाषसङ्ख्या +९१५७११४००७|||telephone
@@ -151,3 +151,17 @@
 श्री|||whitelist
 कि.मी.|||whitelist
 मी.|||whitelist
+
+# OUTPUT REGRESSIONS (input|||category|||expected spoken text)
+₹0.05|||money|||पञ्च पैसे
+1तमः|||ordinal|||प्रथमः
+2तीयः|||ordinal|||द्वितीयः
+
+# Measurements: unit spelling, prefix case, and attached quantities
+12kg|||measure|||द्वादश किलोग्राम
+5 mL|||measure|||पञ्च मिलीलीटर
+5 mA|||measure|||पञ्च मिलिऐम्पीयर
+5 MW|||measure|||पञ्च मेगावाट
+5 mW|||measure|||पञ्च मिलिवाट
+5 kWh|||measure|||पञ्च किलोवाट घण्टा
+x≤2|||math|||x न्यूनम् अथवा समम् द्वे

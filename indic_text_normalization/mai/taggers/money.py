@@ -1,4 +1,4 @@
-﻿# Copyright (c) 2024, NVIDIA CORPORATION.  All rights reserved.
+# Copyright (c) 2024, NVIDIA CORPORATION.  All rights reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -13,6 +13,7 @@
 # limitations under the License.
 
 import pynini
+from indic_text_normalization.grammar_utils import minor_amount, precise_money
 from pynini.lib import pynutil
 
 from indic_text_normalization.mai.graph_utils import GraphFst, insert_space
@@ -48,7 +49,11 @@ class MoneyFst(GraphFst):
         )
         currency_major = pynutil.insert('currency_maj: "') + currency_graph + pynutil.insert('"')
         integer = pynutil.insert('integer_part: "') + cardinal_graph + pynutil.insert('"')
-        fraction = pynutil.insert('fractional_part: "') + cardinal_graph + pynutil.insert('"')
+        fraction = (
+            pynutil.insert('fractional_part: "')
+            + minor_amount(cardinal_graph, "mai")
+            + pynutil.insert('"')
+        )
         currency_minor = pynutil.insert('currency_min: "') + pynutil.insert("centiles") + pynutil.insert('"')
 
         graph_major_only = optional_graph_negative + currency_major + insert_space + integer
@@ -65,6 +70,6 @@ class MoneyFst(GraphFst):
 
         graph_currencies = graph_major_only | graph_major_and_minor
 
-        graph = graph_currencies.optimize()
+        graph = (graph_currencies | precise_money(cardinal_graph, "mai")).optimize()
         final_graph = self.add_tokens(graph)
         self.fst = final_graph

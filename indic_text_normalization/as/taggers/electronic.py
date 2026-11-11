@@ -16,7 +16,7 @@
 import pynini
 from pynini.lib import pynutil
 
-from indic_text_normalization.hi.graph_utils import (  # common string literals
+from ..graph_utils import (  # common string literals
     MIN_NEG_WEIGHT,
     NEMO_ALPHA,
     NEMO_DIGIT,
@@ -27,7 +27,7 @@ from indic_text_normalization.hi.graph_utils import (  # common string literals
     GraphFst,
     insert_space,
 )
-from indic_text_normalization.hi.utils import get_abs_path
+from ..utils import get_abs_path
 
 
 class ElectronicFst(GraphFst):

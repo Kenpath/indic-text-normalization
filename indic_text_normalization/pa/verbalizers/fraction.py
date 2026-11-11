@@ -29,11 +29,11 @@ from indic_text_normalization.pa.utils import get_abs_path
 class FractionFst(GraphFst):
     """
     Finite state transducer for verbalizing fraction
-        e.g. fraction { integer: "तेईस" numerator: "चार" denominator: "छः" }-> तेईस चार बटा छः
-        e.g. fraction { numerator: "चार" denominator: "छः" } -> चार बटा छः
-        e.g. fraction { numerator: "एक" denominator: "दो" } -> आधा
-        e.g. fraction { numerator: "एक" denominator: "चार" } -> चौथाई
-        e.g. fraction { numerator: "तीन" denominator: "चार" } -> तीन चौथाई
+        e.g. fraction { integer: "तेईस" numerator: "ਚਾਰ" denominator: "छः" }-> तेईस ਚਾਰ ਭਾਗ छः
+        e.g. fraction { numerator: "ਚਾਰ" denominator: "छः" } -> ਚਾਰ ਭਾਗ छः
+        e.g. fraction { numerator: "ਇੱਕ" denominator: "ਦੋ" } -> ਅੱਧਾ
+        e.g. fraction { numerator: "ਇੱਕ" denominator: "ਚਾਰ" } -> ਚੌਥਾਈ
+        e.g. fraction { numerator: "ਤਿੰਨ" denominator: "ਚਾਰ" } -> ਤਿੰਨ ਚੌਥਾਈ
 
 
     Args:
@@ -50,30 +50,30 @@ class FractionFst(GraphFst):
         numerator = pynutil.delete("numerator: \"") + pynini.closure(NEMO_NOT_QUOTE) + pynutil.delete("\" ")
         denominator = pynutil.delete("denominator: \"") + pynini.closure(NEMO_NOT_QUOTE) + pynutil.delete("\"")
         
-        insert_aur = pynutil.insert(" और ")
-        insert_bata = pynutil.insert(" बटा ")
+        insert_aur = pynutil.insert(" ਅਤੇ ")
+        insert_bata = pynutil.insert(" ਭਾਗ ")
         
         # Special cases (like English)
-        # 1/2 -> "आधा" (half): numerator "एक" + denominator "दो" -> "आधा"
+        # 1/2 -> "ਅੱਧਾ" (half): numerator "ਇੱਕ" + denominator "ਦੋ" -> "ਅੱਧਾ"
         numerator_one_half = (
-            pynutil.delete("numerator: \"एक\"") + pynutil.delete("\" ")
-            + pynini.cross("denominator: \"दो\"", "आधा")
+            pynutil.delete("numerator: \"ਇੱਕ\" ")
+            + pynini.cross("denominator: \"ਦੋ\"", "ਅੱਧਾ")
         )
         
-        # 1/4 -> "चौथाई" (quarter): numerator "एक" + denominator "चार" -> "चौथाई"
+        # 1/4 -> "ਚੌਥਾਈ" (quarter): numerator "ਇੱਕ" + denominator "ਚਾਰ" -> "ਚੌਥਾਈ"
         numerator_one_quarter = (
-            pynutil.delete("numerator: \"एक\"") + pynutil.delete("\" ")
-            + pynini.cross("denominator: \"चार\"", "चौथाई")
+            pynutil.delete("numerator: \"ਇੱਕ\" ")
+            + pynini.cross("denominator: \"ਚਾਰ\"", "ਚੌਥਾਈ")
         )
         
-        # 3/4 -> "तीन चौथाई" (three quarters): numerator "तीन" + denominator "चार" -> "तीन चौथाई"
+        # 3/4 -> "ਤਿੰਨ ਚੌਥਾਈ" (three quarters): numerator "ਤਿੰਨ" + denominator "ਚਾਰ" -> "ਤਿੰਨ ਚੌਥਾਈ"
         three_quarters = (
-            pynutil.delete("numerator: \"तीन\"") + pynutil.delete("\" ")
-            + pynutil.insert("तीन ")
-            + pynini.cross("denominator: \"चार\"", "चौथाई")
+            pynutil.delete("numerator: \"ਤਿੰਨ\" ")
+            + pynutil.insert("ਤਿੰਨ ")
+            + pynini.cross("denominator: \"ਚਾਰ\"", "ਚੌਥਾਈ")
         )
         
-        # Default: numerator बटा denominator (for all other fractions)
+        # Default: numerator ਭਾਗ denominator (for all other fractions)
         fraction_default = numerator + insert_bata + denominator
         
         # Use priority union like English to handle special cases first, then default

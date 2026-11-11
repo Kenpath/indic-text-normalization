@@ -31,7 +31,7 @@ class FractionFst(GraphFst):
     Finite state transducer for verbalizing fractions, e.g.
         fraction { numerator: "மூன்று" denominator: "நான்கு" } -> நான்கில் மூன்று
         fraction { integer_part: "பன்னிரண்டு" numerator: "மூன்று" denominator: "நான்கு" } -> பன்னிரண்டு மற்றும் நான்கில் மூன்று
-    
+
     Following English fraction verbalizer pattern.
     """
 
@@ -87,8 +87,8 @@ class FractionFst(GraphFst):
         ]).optimize()
 
         denominator_rest = (
-            pynutil.delete("denominator: \"") 
-            + pynini.closure(NEMO_NOT_QUOTE) @ denominator_il_suffix 
+            pynutil.delete("denominator: \"")
+            + (pynini.closure(NEMO_NOT_QUOTE, 1) @ denominator_il_suffix)
             + pynutil.delete("\"")
         )
 
@@ -100,8 +100,8 @@ class FractionFst(GraphFst):
         ).optimize()
 
         # Numerator when it's "one" (ஒன்று) - special case like English
-        numerator_one = pynutil.delete("numerator: \"") + pynini.accep("ஒன்று") + pynutil.delete("\" ")
-        numerator_one = numerator_one + insert_space + denominators
+        numerator_one = pynutil.delete('numerator: "ஒன்று" ')
+        numerator_one = numerator_one + denominators
 
         # Numerator for other values
         numerator_rest = (
@@ -109,9 +109,18 @@ class FractionFst(GraphFst):
             + (pynini.closure(NEMO_NOT_QUOTE) - pynini.accep("ஒன்று"))
             + pynutil.delete("\" ")
         )
-        numerator_rest = denominators + insert_space + numerator_rest
+        numerator_rest = denominator_rest + delete_space + insert_space + numerator_rest
 
         graph = numerator_one | numerator_rest
+        # A finite suffix table cannot cover arbitrary denominators; read those as division.
+        generic_numerator = (pynutil.delete('numerator: "') + pynini.closure(NEMO_NOT_QUOTE, 1)
+                             + pynutil.delete('"'))
+        unknown_denominator = pynini.difference(pynini.closure(NEMO_NOT_QUOTE, 1),
+                                               pynini.project(denominator_il_suffix, "input"))
+        generic_denominator = (pynutil.delete('denominator: "') + unknown_denominator
+                               + pynutil.delete('"'))
+        graph |= pynutil.add_weight(generic_numerator + delete_space + pynutil.insert(" வகுத்தல் ")
+                                   + generic_denominator, 0.1)
 
         # Add "மற்றும்" (and) for mixed numbers like English "and"
         conjunction = pynutil.insert(" மற்றும் ")
@@ -130,4 +139,3 @@ class FractionFst(GraphFst):
         self.graph = graph
         delete_tokens = self.delete_tokens(self.graph)
         self.fst = delete_tokens.optimize()
-

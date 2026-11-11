@@ -16,6 +16,7 @@ import logging
 import os
 
 import pynini
+from indic_text_normalization.grammar_utils import exclude
 from pynini.lib import pynutil
 
 from indic_text_normalization.ta.graph_utils import (
@@ -95,7 +96,7 @@ class ClassifyFst(GraphFst):
             measure_graph = measure.fst
 
             telephone = TelephoneFst(deterministic=deterministic)
-            telephone_graph = telephone.fst
+            telephone_graph = exclude(telephone.fst, decimal_graph, date_graph)
 
             ordinal = OrdinalFst(cardinal=cardinal, deterministic=deterministic)
             ordinal_graph = ordinal.fst

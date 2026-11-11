@@ -151,3 +151,20 @@
 ਸ਼੍ਰੀ|||whitelist
 ਕਿ.ਮੀ.|||whitelist
 ਮੀ.|||whitelist
+
+# OUTPUT REGRESSIONS (input|||category|||expected spoken text)
+₹0.05|||money|||ਪੰਜ ਪੈਸੇ
+1/2|||fraction|||ਅੱਧਾ
+3/4|||fraction|||ਤਿੰਨ ਚੌਥਾਈ
+12:30:45|||time|||ਬਾਰਾਂ ਵੱਜ ਕੇ ਤੀਹ ਮਿੰਟ ਪੈਂਤਾਲੀ ਸਕਿੰਟ
+2024-01-15|||date|||ਜਨਵਰੀ ਪੰਦਰਾਂ ਦੋ ਹਜ਼ਾਰ ਚੌਬੀ
+12.5|||decimal|||ਬਾਰਾਂ ਦਸ਼ਮਲਵ ਪੰਜ
+
+# Measurements: unit spelling, prefix case, and attached quantities
+12kg|||measure|||ਬਾਰਾਂ ਕਿਲੋਗ੍ਰਾਮ
+5 mL|||measure|||ਪੰਜ ਮਿਲੀਲੀਟਰ
+5 mA|||measure|||ਪੰਜ ਮਿਲੀਐਂਪੀਅਰ
+5 MW|||measure|||ਪੰਜ ਮੈਗਾਵਾਟ
+5 mW|||measure|||ਪੰਜ ਮਿਲੀਵਾਟ
+5 kWh|||measure|||ਪੰਜ ਕਿਲੋਵਾਟ ਘੰਟਾ
+x≤2|||math|||x ਘੱਟ ਜਾਂ ਬਰਾਬਰ ਦੋ

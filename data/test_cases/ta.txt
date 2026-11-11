@@ -159,3 +159,20 @@
 ஸ்ரீ|||whitelist
 கி.மீ.|||whitelist
 மீ.|||whitelist
+
+# OUTPUT REGRESSIONS (input|||category|||expected spoken text)
+₹0.05|||money|||ஐந்து பைசா
+1/2|||fraction|||அரை
+3/4|||fraction|||நான்கில் மூன்று
+23/4|||fraction|||நான்கில் இருபத்துமூன்று
+₹500க்கு|||money|||ஐந்நூறு ரூபாய்க்கு
+350|||cardinal|||முந்நூற்று ஐம்பது
+17/43|||fraction|||பதினேழு வகுத்தல் நாற்பத்துமூன்று
+
+# Measurements: unit spelling, prefix case, and attached quantities
+12kg|||measure|||பன்னிரண்டு கிலோகிராம்
+5 mL|||measure|||ஐந்து மில்லிலிட்டர்
+5 mA|||measure|||ஐந்து மில்லிஆம்பியர்
+5 MW|||measure|||ஐந்து மெகாவாட்
+5 mW|||measure|||ஐந்து மில்லிவாட்
+5 kWh|||measure|||ஐந்து கிலோவாட் மணி

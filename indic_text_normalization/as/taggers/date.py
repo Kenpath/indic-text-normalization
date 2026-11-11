@@ -25,10 +25,10 @@ from ..graph_utils import (
 )
 from ..utils import get_abs_path
 
-# Convert Arabic digits (0-9) to Hindi digits (०-९)
+# Convert Arabic digits (0-9) to Hindi digits (০-৯)
 arabic_to_hindi_digit = pynini.string_map([
-    ("0", "०"), ("1", "१"), ("2", "२"), ("3", "३"), ("4", "४"),
-    ("5", "५"), ("6", "६"), ("7", "७"), ("8", "८"), ("9", "९")
+    ("0", "০"), ("1", "১"), ("2", "২"), ("3", "৩"), ("4", "৪"),
+    ("5", "৫"), ("6", "৬"), ("7", "৭"), ("8", "৮"), ("9", "৯")
 ]).optimize()
 arabic_to_hindi_number = pynini.closure(arabic_to_hindi_digit).optimize()
 
@@ -53,8 +53,8 @@ prefix_union = pynini.union(*prefixes_list)
 class DateFst(GraphFst):
     """
     Finite state transducer for classifying date, e.g.
-        "०१-०४-२०२४" -> date { day: "एक" month: "अप्रैल" year: "दो हज़ार चौबीस" }
-        "०४-०१-२०२४" -> date { month: "अप्रैल" day: "एक" year: "दो हज़ार चौबीस" }
+        "০১-০৪-২০২৪" -> date { day: "एक" month: "अप्रैल" year: "दो हज़ार चौबीस" }
+        "০৪-০১-২০২৪" -> date { month: "अप्रैल" day: "एक" year: "दो हज़ार चौबीस" }
 
 
     Args:
@@ -67,9 +67,9 @@ class DateFst(GraphFst):
         super().__init__(name="date", kind="classify")
 
         # Support both Hindi and Arabic digits for dates
-        # Year patterns: 4-digit years (e.g., 2024, २०२४)
-        # Pattern for thousands: X0XX (e.g., 2024 -> 2०24)
-        # Pattern for hundreds: X1-9XX (e.g., 1999 -> 1९99)
+        # Year patterns: 4-digit years (e.g., 2024, ২০২৪)
+        # Pattern for thousands: X0XX (e.g., 2024 -> 2০24)
+        # Pattern for hundreds: X1-9XX (e.g., 1999 -> 1৯99)
         
         # Year pattern definitions
         year_pattern_thousands = (NEMO_HI_DIGIT + NEMO_HI_ZERO + NEMO_HI_DIGIT + NEMO_HI_DIGIT)
@@ -84,7 +84,7 @@ class DateFst(GraphFst):
         )
         
         # Arabic digits for year patterns - convert to Hindi first
-        # Convert 4-digit Arabic year (e.g., "2024") to Hindi ("२०२४"), then match patterns
+        # Convert 4-digit Arabic year (e.g., "2024") to Hindi ("২০২৪"), then match patterns
         arabic_year_4digits = (NEMO_DIGIT + NEMO_DIGIT + NEMO_DIGIT + NEMO_DIGIT)
         # Convert Arabic to Hindi
         arabic_to_hindi_year = arabic_year_4digits @ arabic_to_hindi_number
@@ -176,6 +176,8 @@ class DateFst(GraphFst):
         delete_separator = pynini.union(delete_dash, delete_slash)
         graph_dd_mm_yyyy = days_graph + delete_separator + months_graph + delete_separator + years_graph
 
+        graph_yyyy_mm_dd = years_graph + delete_dash + months_graph + delete_dash + days_graph
+
         graph_mm_dd_yyyy = months_graph + delete_separator + days_graph + delete_separator + years_graph
 
         graph_mm_dd_yyyy += pynutil.insert(" preserve_order: true ")
@@ -201,6 +203,7 @@ class DateFst(GraphFst):
             pynutil.add_weight(graph_dd_mm, -0.001)
             | graph_mm_dd
             | pynutil.add_weight(graph_dd_mm_yyyy, -0.001)
+            | graph_yyyy_mm_dd
             | graph_mm_dd_yyyy
             | pynutil.add_weight(graph_mm_yyyy, -0.2)
             | pynutil.add_weight(graph_year_suffix, -0.001)

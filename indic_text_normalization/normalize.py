@@ -13,15 +13,17 @@
 # limitations under the License.
 
 import importlib
+import hashlib
 import itertools
 import json
 import os
 import re
-import shutil
-import sys
+import tempfile
+import unicodedata
 from collections import OrderedDict
-from glob import glob
+from functools import cached_property
 from math import factorial
+from pathlib import Path
 from typing import Dict, List, Optional, Union
 
 import pynini
@@ -39,9 +41,6 @@ from indic_text_normalization.preprocessing_utils import additional_split
 from indic_text_normalization.token_parser import PRESERVE_ORDER_KEY, TokenParser
 from indic_text_normalization.logging import logger
 
-# this is to handle long input
-sys.setrecursionlimit(3000)
-
 SPACE_DUP = re.compile(' {2,}')
 
 # Supported language codes (must match folder names in text_normalization/)
@@ -50,6 +49,27 @@ SUPPORTED_LANGUAGES = [
     'en', 'hi', 'bn', 'kn', 'ta', 'te', 'mr', 'gu', 'ml', 'ne', 
     'sa', 'pa', 'as', 'brx', 'doi', 'bho', 'mag', 'mai', 'hne'
 ]
+
+
+class NormalizationError(ValueError):
+    """The grammar could not produce a spoken form without losing the input."""
+
+
+def _cache_path(cache_dir, lang, whitelist):
+    """Namespace compiled grammars by their source/data, so stale caches cannot hide fixes."""
+    if cache_dir is None or str(cache_dir) == "None":
+        return None
+    root = Path(__file__).parent
+    digest = hashlib.sha256(pynini.__version__.encode())
+    for dependency in sorted({lang, "hi", "en"}):
+        for path in sorted((root / dependency).rglob("*")):
+            if path.suffix in {".py", ".tsv"}:
+                digest.update(str(path.relative_to(root)).encode())
+                digest.update(path.read_bytes())
+    digest.update((root / "grammar_utils.py").read_bytes())
+    if whitelist:
+        digest.update(Path(whitelist).read_bytes())
+    return str(Path(cache_dir) / f"{lang}-{digest.hexdigest()[:16]}")
 
 
 """
@@ -98,7 +118,7 @@ class Normalizer:
             Note: punct_post_process flag in normalize() supports all languages.
         max_number_of_permutations_per_split: a maximum number
             of permutations which can be generated from input sequence of tokens.
-        verbose: whether to print intermediate meta information
+        on_error: 'raise' reports a NormalizationError; 'keep' logs the error and returns the original input.
     """
 
     def __init__(
@@ -110,8 +130,14 @@ class Normalizer:
         whitelist: str = None,
         post_process: bool = True,
         max_number_of_permutations_per_split: int = 729,
+        on_error: str = "raise",
     ):
-        assert input_case in ["lower_cased", "cased"]
+        if input_case not in {"lower_cased", "cased"}:
+            raise ValueError("input_case must be 'lower_cased' or 'cased'")
+        if on_error not in {"raise", "keep"}:
+            raise ValueError("on_error must be 'raise' or 'keep'")
+        if max_number_of_permutations_per_split < 1:
+            raise ValueError("max_number_of_permutations_per_split must be positive")
         
         # Validate language code
         if lang not in SUPPORTED_LANGUAGES:
@@ -122,10 +148,20 @@ class Normalizer:
         
         self.lang = lang
         self.input_case = input_case
+        self.on_error = on_error
         self.post_processor = None
+        cache_dir = _cache_path(cache_dir, lang, whitelist)
 
         # Load language-specific modules dynamically
         base_path = f'indic_text_normalization.{lang}'
+        self._overrides = {}
+        if whitelist:
+            rows = importlib.import_module(f'{base_path}.utils').load_labels(whitelist)
+            self._overrides = {(row[0].lower() if input_case == 'lower_cased' else row[0]): row[1]
+                               for row in rows if len(row) >= 2 and row[0]}
+        self._override_pattern = regex.compile(
+            r'(?<!\w)(?:' + '|'.join(re.escape(key) for key in sorted(self._overrides, key=len, reverse=True)) + r')(?!\w)'
+        ) if self._overrides else None
         
         # Load tagger
         tagger_module = importlib.import_module(f'{base_path}.taggers.tokenize_and_classify')
@@ -160,7 +196,6 @@ class Normalizer:
         )
         
         self.max_number_of_permutations_per_split = max_number_of_permutations_per_split
-        self.parser = TokenParser()
         
         # Moses detokenizer only works well for European languages, not Indic scripts
         # For Indic languages, we rely on post_process_punct() instead
@@ -211,20 +246,20 @@ class Normalizer:
                     punct_post_process=punct_post_process,
                     **kwargs,
                 )
-                for text in tqdm(batch)
+                for text in tqdm(batch, disable=not verbose)
             ]
             return normalized_lines
 
-        # to save intermediate results to a file
+        if batch_size < 1:
+            raise ValueError("batch_size must be positive")
+        if not texts:
+            return []
         batch = min(len(texts), batch_size)
 
-        try:
-            normalized_texts = Parallel(n_jobs=n_jobs)(
-                delayed(_process_batch)(texts[i : i + batch], verbose, punct_pre_process, punct_post_process, **kwargs)
-                for i in range(0, len(texts), batch)
-            )
-        except BaseException as e:
-            raise e
+        normalized_texts = Parallel(n_jobs=n_jobs)(
+            delayed(_process_batch)(texts[i : i + batch], verbose, punct_pre_process, punct_post_process, **kwargs)
+            for i in range(0, len(texts), batch)
+        )
 
         normalized_texts = list(itertools.chain(*normalized_texts))
         return normalized_texts
@@ -236,7 +271,8 @@ class Normalizer:
         for k, inner in token_group.items():
             if isinstance(inner, dict):
                 num_perms *= self._estimate_number_of_permutations_in_nested_dict(inner)
-        num_perms *= factorial(len(token_group))
+        if PRESERVE_ORDER_KEY not in token_group:
+            num_perms *= factorial(len(token_group))
         return num_perms
 
     def _split_tokens_to_reduce_number_of_permutations(self, tokens: List[dict]) -> List[List[dict]]:
@@ -275,7 +311,8 @@ class Normalizer:
         for i, token_group in enumerate(tokens):
             n = self._estimate_number_of_permutations_in_nested_dict(token_group)
             if n * current_number_of_permutations > self.max_number_of_permutations_per_split:
-                splits.append(tokens[prev_end_of_split:i])
+                if i > prev_end_of_split:
+                    splits.append(tokens[prev_end_of_split:i])
                 prev_end_of_split = i
                 current_number_of_permutations = 1
             if n > self.max_number_of_permutations_per_split:
@@ -295,6 +332,54 @@ class Normalizer:
     def normalize(
         self, text: str, verbose: bool = False, punct_pre_process: bool = False, punct_post_process: bool = False
     ) -> str:
+        """Convert text to speech text; failures raise unless on_error='keep' was requested."""
+        if not isinstance(text, str):
+            raise TypeError("text must be a string")
+        original = text
+        try:
+            replacements = {}
+            def protect(spoken):
+                marker = chr(0xF0000 + len(replacements))
+                while marker in original or marker in replacements:
+                    marker = chr(ord(marker) + 1)
+                replacements[marker] = spoken
+                return marker
+            if self._override_pattern is not None:
+                from indic_text_normalization.math_normalization import ELECTRONIC
+                electronic = [match.span() for match in ELECTRONIC.finditer(text)]
+                text = self._override_pattern.sub(
+                    lambda match: match[0] if any(start <= match.start() < end for start, end in electronic)
+                    else protect(self._overrides[match[0]]), text,
+                )
+            if re.search(r"[\d=^√≤≥≠≈⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉/@+*×÷]|\\[([]|\$\$|<(?:\w+:)?math\b", text):
+                text = self.math.expand(text, protect)
+            text = unicodedata.normalize("NFC", text)
+            text = "".join(str(unicodedata.decimal(char)) if char.isdecimal() else char for char in text)
+            result = self._normalize_plain(text, verbose, punct_pre_process, punct_post_process)
+            for marker, spoken in reversed(replacements.items()):
+                result = result.replace(marker, spoken)
+            return result
+        except Exception as error:
+            if self.on_error == "keep":
+                logger.warning("Normalization failed for %s: %r (%s)", self.lang, original, error)
+                return original
+            raise NormalizationError(f"Cannot normalize {self.lang} text {original!r}: {error}") from error
+
+    @cached_property
+    def math(self):
+        from indic_text_normalization.math_normalization import MathNormalizer
+        return MathNormalizer(self.lang, self._normalize_plain)
+
+    def normalize_math(self, text: str) -> str:
+        """Read a formula (plain text, common LaTeX or presentation MathML) explicitly."""
+        try:
+            return self.math.normalize(text)
+        except Exception as error:
+            raise NormalizationError(f"Cannot normalize {self.lang} formula {text!r}: {error}") from error
+
+    def _normalize_plain(
+        self, text: str, verbose: bool = False, punct_pre_process: bool = False, punct_post_process: bool = False
+    ) -> str:
         """
         Main function. Normalizes tokens from written to spoken form
             e.g. 12 kg -> twelve kilograms
@@ -307,7 +392,6 @@ class Normalizer:
 
         Returns: spoken form
         """
-        logger.setLevel('DEBUG' if verbose else 'INFO')
         if len(text.split()) > 500:
             logger.warning(
                 "Your input is too long and could take a long time to normalize. "
@@ -363,30 +447,23 @@ class Normalizer:
         text = pynini.escape(text)
         tagged_lattice = self.find_tags(text)
         tagged_text = Normalizer.select_tag(tagged_lattice)
-        logger.debug(tagged_text)
+        if verbose:
+            logger.info("Tagged: %s", tagged_text)
 
-        self.parser(tagged_text)
-        tokens = self.parser.parse()
+        parser = TokenParser()
+        parser(tagged_text)
+        tokens = parser.parse()
         split_tokens = self._split_tokens_to_reduce_number_of_permutations(tokens)
         output = ""
         for s in split_tokens:
-            try:
-                tags_reordered = self.generate_permutations(s)
-                verbalizer_lattice = None
-                for tagged_text in tags_reordered:
-                    tagged_text = pynini.escape(tagged_text)
-
-                    verbalizer_lattice = self.find_verbalizer(tagged_text)
-                    if verbalizer_lattice.num_states() != 0:
-                        break
-                if verbalizer_lattice is None:
-                    logger.warning(f"No permutations were generated from tokens {s}")
-                    return text
-                output += ' ' + Normalizer.select_verbalizer(verbalizer_lattice)
-            except Exception as e:
-                logger.warning("Failed text: " + text + str(e))
-                return text
-        output = SPACE_DUP.sub(' ', output[1:])
+            for tagged_text in self.generate_permutations(s):
+                verbalizer_lattice = self.find_verbalizer(pynini.escape(tagged_text))
+                if verbalizer_lattice.num_states():
+                    output += ' ' + Normalizer.select_verbalizer(verbalizer_lattice)
+                    break
+            else:
+                raise ValueError(f"No verbalization for tokens {s}")
+        output = re.sub(r"\s+", " ", output).strip()
 
         if self.post_processor is not None:
             output = self.post_process(output)
@@ -434,10 +511,10 @@ class Normalizer:
     def normalize_manifest(
         self,
         manifest: str,
-        n_jobs: int,
-        punct_pre_process: bool,
-        punct_post_process: bool,
-        batch_size: int,
+        n_jobs: int = 1,
+        punct_pre_process: bool = False,
+        punct_post_process: bool = False,
+        batch_size: int = 300,
         output_filename: Optional[str] = None,
         text_field: str = "text",
         verbose: bool = False,
@@ -458,86 +535,41 @@ class Normalizer:
             text_field: name of the field in the manifest to normalize
         """
 
-        def _process_batch(
-            batch_idx: int,
-            batch: List[str],
-            dir_name: str,
-            verbose=verbose,
-            punct_pre_process=False,
-            punct_post_process=True,
-            text_field: str = "text",
-            output_field: str = "normalized",
-            **kwargs,
-        ):
-            """
-            Normalizes batch of text sequences
-            Args:
-                batch: list of texts
-                batch_idx: batch index
-                dir_name: path to output directory to save results
-            """
-            normalized_lines = [
-                self.normalize_line(
-                    line=line,
-                    verbose=verbose,
-                    punct_post_process=punct_post_process,
-                    punct_pre_process=punct_pre_process,
-                    text_field=text_field,
-                    output_field=output_field,
-                    **kwargs,
-                )
-                for line in tqdm(batch)
-            ]
-
-            with open(f"{dir_name}/{batch_idx:06}.json", "w") as f_out:
-                for line in normalized_lines:
-                    if isinstance(line[output_field], set):
-                        if len(line[output_field]) > 1:
-                            logger.warning("Len of " + str(line[output_field]) + " > 1 ")
-                        line[output_field] = line[output_field].pop()
-
-                    f_out.write(json.dumps(line, ensure_ascii=False) + '\n')
-
-            logger.info(f"Batch -- {batch_idx} -- is complete")
-
-        if output_filename is None:
-            output_filename = manifest.replace('.json', '_normalized.json')
-
-        with open(manifest, 'r') as f:
-            lines = f.readlines()
-
-        logger.warning(f'Normalizing {len(lines)} line(s) of {manifest}...')
-
-        # to save intermediate results to a file
-        batch = min(len(lines), batch_size)
-
-        tmp_dir = "/tmp/parts"
-        if os.path.exists(tmp_dir):
-            shutil.rmtree(tmp_dir)
-        os.makedirs(tmp_dir)
-
-        Parallel(n_jobs=n_jobs)(
-            delayed(_process_batch)(
-                idx,
-                lines[i : i + batch],
-                tmp_dir,
-                text_field=text_field,
-                verbose=verbose,
-                punct_pre_process=punct_pre_process,
-                punct_post_process=punct_post_process,
-                **kwargs,
-            )
-            for idx, i in enumerate(range(0, len(lines), batch))
+        if batch_size < 1:
+            raise ValueError("batch_size must be positive")
+        source_path = Path(manifest)
+        target = Path(output_filename) if output_filename else source_path.with_name(
+            source_path.stem + "_normalized" + source_path.suffix
         )
+        if source_path.resolve() == target.resolve():
+            raise ValueError("output_filename must differ from the input manifest")
 
-        # aggregate all intermediate files
-        with open(output_filename, "w") as f_out:
-            for batch_f in sorted(glob(f"{tmp_dir}/*.json")):
-                with open(batch_f, "r") as f_in:
-                    lines = f_in.read()
-                    f_out.write(lines)
+        def process_batch(batch):
+            return "".join(
+                json.dumps(self.normalize_line(
+                    line, verbose=verbose, punct_pre_process=punct_pre_process,
+                    punct_post_process=punct_post_process, text_field=text_field, **kwargs
+                ), ensure_ascii=False) + "\n"
+                for line in batch
+            )
 
-        logger.warning(f'Normalized version saved at {output_filename}')
+        temporary_path = None
+        try:
+            with source_path.open(encoding="utf-8") as source, tempfile.NamedTemporaryFile(
+                mode="w", encoding="utf-8", dir=target.parent, delete=False
+            ) as temporary:
+                temporary_path = Path(temporary.name)
+                batches = iter(lambda: list(itertools.islice(source, batch_size)), [])
+                results = Parallel(n_jobs=n_jobs, return_as="generator")(
+                    delayed(process_batch)(batch) for batch in batches
+                )
+                for result in results:
+                    temporary.write(result)
+            os.replace(temporary_path, target)
+        finally:
+            if temporary_path is not None:
+                temporary_path.unlink(missing_ok=True)
+        logger.info("Normalized manifest saved at %s", target)
 
     def split_text_into_sentences(self, text: str, additional_split_symbols: str = "") -> List[str]:
         r"""
@@ -609,25 +641,7 @@ class Normalizer:
         Returns string serialization of list of dictionaries
         """
 
-        def _helper(prefix: str, token_list: List[dict], idx: int):
-            """
-            Generates permutations of string serializations of given dictionary
-
-            Args:
-                token_list: list of dictionaries
-                prefix: prefix string
-                idx:    index of next dictionary
-
-            Returns string serialization of dictionary
-            """
-            if idx == len(token_list):
-                yield prefix
-                return
-            token_options = self._permute(token_list[idx])
-            for token_option in token_options:
-                yield from _helper(prefix + token_option, token_list, idx + 1)
-
-        return _helper("", tokens, 0)
+        return ("".join(parts) for parts in itertools.product(*(self._permute(token) for token in tokens)))
 
     def find_tags(self, text: str) -> 'pynini.FstLike':
         """
@@ -651,6 +665,8 @@ class Normalizer:
 
         Returns: shortest path
         """
+        if not lattice.num_states():
+            raise ValueError("No classification path for the input")
         tagged_text = pynini.shortestpath(lattice, nshortest=1, unique=True).string()
         return tagged_text
 

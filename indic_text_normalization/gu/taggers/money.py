@@ -13,6 +13,7 @@
 # limitations under the License.
 
 import pynini
+from indic_text_normalization.grammar_utils import minor_amount, precise_money
 from pynini.lib import pynutil
 
 from indic_text_normalization.gu.graph_utils import (
@@ -75,7 +76,11 @@ class MoneyFst(GraphFst):
         number_cardinal = arabic_to_cardinal | gujarati_to_cardinal
         
         integer = pynutil.insert('integer_part: "') + number_cardinal + pynutil.insert('"')
-        fraction = pynutil.insert('fractional_part: "') + number_cardinal + pynutil.insert('"')
+        fraction = (
+            pynutil.insert('fractional_part: "')
+            + minor_amount(cardinal_graph, "gu")
+            + pynutil.insert('"')
+        )
         currency_minor = pynutil.insert('currency_min: "') + pynutil.insert("centiles") + pynutil.insert('"')
 
         # Optional Gujarati suffixes after money amount
@@ -96,7 +101,7 @@ class MoneyFst(GraphFst):
 
         graph_currencies = graph_major_only | graph_major_and_minor
 
-        graph = graph_currencies.optimize()
+        graph = (graph_currencies | precise_money(cardinal_graph, "gu")).optimize()
         final_graph = self.add_tokens(graph)
         self.fst = final_graph
 

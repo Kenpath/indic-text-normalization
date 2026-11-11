@@ -13,11 +13,12 @@
 # limitations under the License.
 
 import pynini
+from indic_text_normalization.grammar_utils import digit_aliases, labels
 from pynini.lib import pynutil
 
 from indic_text_normalization.te.graph_utils import GraphFst
 from indic_text_normalization.te.taggers.cardinal import CardinalFst
-from indic_text_normalization.te.utils import get_abs_path
+from indic_text_normalization.te.utils import get_abs_path, load_labels
 
 
 class OrdinalFst(GraphFst):
@@ -35,13 +36,16 @@ class OrdinalFst(GraphFst):
         super().__init__(name="ordinal", kind="classify", deterministic=deterministic)
 
         from indic_text_normalization.te.graph_utils import NEMO_TE_DIGIT, NEMO_DIGIT
-        
+
         suffixes_list = pynini.string_file(get_abs_path("data/ordinal/suffixes.tsv"))
-        suffixes_map = pynini.string_file(get_abs_path("data/ordinal/suffixes_map.tsv"))
+        suffixes_map = pynini.string_map(
+            [(row[0], row[1]) for row in load_labels(get_abs_path("data/ordinal/suffixes_map.tsv"))
+             if len(row) == 2 and row[0] and not row[0].isdecimal()]
+        )
         # Only match non-empty suffixes (exclude empty string)
         non_empty_suffixes = pynini.difference(suffixes_list, pynini.accep("")).optimize()
         suffixes_fst = pynini.union(non_empty_suffixes, suffixes_map)
-        exceptions = pynini.string_file(get_abs_path("data/ordinal/exceptions.tsv"))
+        exceptions = pynini.string_map(digit_aliases(labels("te", "ordinal/exceptions.tsv")))
 
         # Ordinals should only match when there's a clear suffix (like "వ") after the number
         # The suffix itself acts as a boundary, so we don't need additional word boundary logic

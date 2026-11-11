@@ -176,6 +176,8 @@ class DateFst(GraphFst):
         delete_separator = pynini.union(delete_dash, delete_slash)
         graph_dd_mm_yyyy = days_graph + delete_separator + months_graph + delete_separator + years_graph
 
+        graph_yyyy_mm_dd = years_graph + delete_dash + months_graph + delete_dash + days_graph
+
         graph_mm_dd_yyyy = months_graph + delete_separator + days_graph + delete_separator + years_graph
 
         graph_mm_dd_yyyy += pynutil.insert(" preserve_order: true ")
@@ -201,6 +203,7 @@ class DateFst(GraphFst):
             pynutil.add_weight(graph_dd_mm, -0.001)
             | graph_mm_dd
             | pynutil.add_weight(graph_dd_mm_yyyy, -0.001)
+            | graph_yyyy_mm_dd
             | graph_mm_dd_yyyy
             | pynutil.add_weight(graph_mm_yyyy, -0.2)
             | pynutil.add_weight(graph_year_suffix, -0.001)

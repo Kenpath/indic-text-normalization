@@ -16,7 +16,7 @@ import os
 import pynini
 from pynini.lib import pynutil
 
-from indic_text_normalization.hi.graph_utils import (
+from ..graph_utils import (
     HI_DEDH,
     HI_DHAI,
     HI_PAUNE,
@@ -28,27 +28,26 @@ from indic_text_normalization.hi.graph_utils import (
     NEMO_NON_BREAKING_SPACE,
     NEMO_SIGMA,
     NEMO_SPACE,
-    TO_LOWER,
     GraphFst,
     convert_space,
     delete_space,
     delete_zero_or_one_space,
     insert_space,
 )
-from indic_text_normalization.hi.utils import get_abs_path
+from ..utils import get_abs_path
 
-# Convert Arabic digits (0-9) to Hindi digits (०-९)
+# Convert Arabic digits (0-9) to Hindi digits (০-৯)
 arabic_to_hindi_digit = pynini.string_map([
-    ("0", "०"), ("1", "१"), ("2", "२"), ("3", "३"), ("4", "४"),
-    ("5", "५"), ("6", "६"), ("7", "७"), ("8", "८"), ("9", "९")
+    ("0", "০"), ("1", "১"), ("2", "২"), ("3", "৩"), ("4", "৪"),
+    ("5", "৫"), ("6", "৬"), ("7", "৭"), ("8", "৮"), ("9", "৯")
 ]).optimize()
 arabic_to_hindi_number = pynini.closure(arabic_to_hindi_digit).optimize()
 
-HI_POINT_FIVE = ".५"  # .5
-HI_ONE_POINT_FIVE = "१.५"  # 1.5
-HI_TWO_POINT_FIVE = "२.५"  # 2.5
-HI_DECIMAL_25 = ".२५"  # .25
-HI_DECIMAL_75 = ".७५"  # .75
+HI_POINT_FIVE = ".৫"  # .5
+HI_ONE_POINT_FIVE = "১.৫"  # 1.5
+HI_TWO_POINT_FIVE = "২.৫"  # 2.5
+HI_DECIMAL_25 = ".২৫"  # .25
+HI_DECIMAL_75 = ".৭৫"  # .75
 
 digit = pynini.string_file(get_abs_path("data/numbers/digit.tsv"))
 teens_ties = pynini.string_file(get_abs_path("data/numbers/teens_and_ties.tsv"))
@@ -58,8 +57,8 @@ teens_and_ties = pynutil.add_weight(teens_ties, -0.1)
 class MeasureFst(GraphFst):
     """
     Finite state transducer for classifying measure, suppletive aware, e.g.
-        -१२kg -> measure { negative: "true" cardinal { integer: "बारह" } units: "किलोग्राम" }
-        -१२.२kg -> measure { decimal { negative: "true"  integer_part: "बारह"  fractional_part: "दो"} units: "किलोग्राम" }
+        -১২kg -> measure { negative: "true" cardinal { integer: "बारह" } units: "किलोग्राम" }
+        -১২.২kg -> measure { decimal { negative: "true"  integer_part: "बारह"  fractional_part: "दो"} units: "किलोग्राम" }
 
     Args:
         cardinal: CardinalFst
@@ -115,12 +114,6 @@ class MeasureFst(GraphFst):
         unit_alternatives_path = get_abs_path("data/measure/unit_alternatives.tsv")
         if not deterministic and os.path.exists(unit_alternatives_path):
             unit_graph |= pynini.string_file(unit_alternatives_path)
-        
-        # Support lowercase unit names (like English)
-        unit_graph |= pynini.compose(
-            pynini.closure(TO_LOWER, 1) + (NEMO_ALPHA | TO_LOWER) + pynini.closure(NEMO_ALPHA | TO_LOWER),
-            unit_graph,
-        ).optimize()
         
         # Convert spaces to non-breaking spaces (like English)
         unit_graph = convert_space(unit_graph)
@@ -267,9 +260,9 @@ class MeasureFst(GraphFst):
         )
 
         # Cardinal with plural units (for numbers != 1)
-        # Exclude "1" and "१" from matching (they will be handled by singular pattern)
+        # Exclude "1" and "১" from matching (they will be handled by singular pattern)
         # Note: cardinal_graph already handles both Hindi and Arabic digits
-        exclude_one = (NEMO_SIGMA - "1" - "१")
+        exclude_one = (NEMO_SIGMA - "1" - "১")
         subgraph_cardinal = (
             pynutil.insert("cardinal { ")
             + optional_graph_negative
@@ -282,8 +275,8 @@ class MeasureFst(GraphFst):
         )
         
         # Cardinal with singular unit (for number == 1)
-        # Handle both ASCII "1" and Hindi "१"
-        one_pattern = pynini.cross("1", "एक") | pynini.cross("१", "एक")
+        # Handle both ASCII "1" and Hindi "১"
+        one_pattern = pynini.cross("1", "एक") | pynini.cross("১", "एक")
         subgraph_cardinal |= (
             pynutil.insert("cardinal { ")
             + optional_graph_negative

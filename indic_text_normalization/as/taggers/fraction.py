@@ -15,18 +15,18 @@
 import pynini
 from pynini.lib import pynutil
 
-from indic_text_normalization.hi.graph_utils import (
+from ..graph_utils import (
     NEMO_DIGIT,
     NEMO_HI_DIGIT,
     NEMO_SPACE,
     GraphFst,
 )
-from indic_text_normalization.hi.utils import get_abs_path
+from ..utils import get_abs_path
 
-# Convert Arabic digits (0-9) to Hindi digits (०-९)
+# Convert Arabic digits (0-9) to Hindi digits (০-৯)
 arabic_to_hindi_digit = pynini.string_map([
-    ("0", "०"), ("1", "१"), ("2", "२"), ("3", "३"), ("4", "४"),
-    ("5", "५"), ("6", "६"), ("7", "७"), ("8", "८"), ("9", "९")
+    ("0", "০"), ("1", "১"), ("2", "২"), ("3", "৩"), ("4", "৪"),
+    ("5", "৫"), ("6", "৬"), ("7", "৭"), ("8", "৮"), ("9", "৯")
 ]).optimize()
 arabic_to_hindi_number = pynini.closure(arabic_to_hindi_digit).optimize()
 
@@ -34,9 +34,9 @@ arabic_to_hindi_number = pynini.closure(arabic_to_hindi_digit).optimize()
 class FractionFst(GraphFst):
     """
     Finite state transducer for classifying fraction
-    "२३ ४/६" ->
+    "২৩ ৪/৬" ->
     fraction { integer: "तेईस" numerator: "चार" denominator: "छः"}
-    ४/६" ->
+    ৪/৬" ->
     fraction { numerator: "चार" denominator: "छः"}
 
 

@@ -40,5 +40,5 @@ class PowerFst(GraphFst):
             + pynutil.delete('"')
         )
 
-        graph = base + pynutil.insert(" पावर ") + optional_sign + exponent
+        graph = base + pynutil.insert(" ਘਾਤ ") + optional_sign + exponent
         self.fst = self.delete_tokens(graph).optimize()

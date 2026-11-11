@@ -176,4 +176,8 @@ examples/neural_graphs/*.yml
 .hydra/
 nemo_experiments/
 *.swp
-tests/
+# Keep local exploratory scripts private, but version the regression suite.
+tests/*
+!tests/README.md
+!tests/run_tests.py
+!tests/test_regressions.py
